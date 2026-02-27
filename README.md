@@ -69,6 +69,7 @@ cp .env.example .env
 Variables principales:
 
 - `DATABASE_URL`: conexión a PostgreSQL
+- `CORS_ALLOW_ORIGINS`: lista separada por comas para habilitar el frontend (ej. `http://localhost:3000`)
 - `SEED_ADMIN_USERNAME`: usuario admin inicial
 - `SEED_ADMIN_PASSWORD`: contraseña admin inicial
 - `SEED_ADMIN_EMAIL`: email admin inicial
@@ -246,4 +247,3 @@ Esta separación facilita escalar el proyecto en los siguientes sprints (onboard
 - Auditoría de cambios
 - Tests (unitarios para `services` e integración para `routes`)
 - JWT o sesión si el alcance futuro lo requiere
-

@@ -6,6 +6,7 @@ class Settings(BaseSettings):
     app_env: str = "development"
     debug: bool = True
     database_url: str = "postgresql+psycopg2://postgres:postgres@localhost:5432/onboarding_db"
+    cors_allow_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
 
     seed_admin_username: str = "admin"
     seed_admin_password: str = "admin123"
