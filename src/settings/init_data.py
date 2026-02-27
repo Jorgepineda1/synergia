@@ -22,20 +22,22 @@ def seed_initial_data(db: Session) -> None:
             db.add(Role(name=role_name, description=description))
     db.commit()
 
-    admin_user = db.scalar(select(User).where(User.username == settings.seed_admin_username))
+    admin_user = db.scalar(
+        select(User).where(User.username == settings.seed_admin_username)
+    )
     if admin_user:
         return
 
     root_role = db.scalar(select(Role).where(Role.name == "ROOT"))
+
     admin = User(
         username=settings.seed_admin_username,
         email=settings.seed_admin_email,
         hashed_password=hash_password(settings.seed_admin_password),
         full_name="Administrador Inicial",
         is_active=True,
+        role=root_role,
     )
-    if root_role:
-        admin.roles.append(root_role)
 
     db.add(admin)
     db.commit()
