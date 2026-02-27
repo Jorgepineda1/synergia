@@ -16,5 +16,8 @@ class Cargo(Base):
     description: Mapped[str | None] = mapped_column(String(255), nullable=True)
     area_id: Mapped[int] = mapped_column(ForeignKey("areas.id"), nullable=False, index=True)
 
+    # 1:N relationship with User
     users: Mapped[list["User"]] = relationship("User", back_populates="cargo")
+
+    # N:1 relationship with Area
     area: Mapped["Area"] = relationship("Area", back_populates="cargos")

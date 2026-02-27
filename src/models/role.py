@@ -14,4 +14,5 @@ class Role(Base):
     name: Mapped[str] = mapped_column(String(50), unique=True, index=True)
     description: Mapped[str | None] = mapped_column(String(255), nullable=True)
 
+    #1:N relationship with User
     users: Mapped[List["User"]] = relationship("User", back_populates="role")

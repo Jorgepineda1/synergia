@@ -15,13 +15,17 @@ class User(Base):
     id: Mapped[int] = mapped_column(primary_key=True, index=True)
     username: Mapped[str] = mapped_column(String(50), unique=True, index=True, nullable=False)
     email: Mapped[str] = mapped_column(String(120), unique=True, index=True, nullable=False)
-    full_name: Mapped[Optional[str]] = mapped_column(String(120), nullable=False)
+    full_name: Mapped[str] = mapped_column(String(120), nullable=False)
     hashed_password: Mapped[str] = mapped_column(String(255), nullable=False)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     role_id: Mapped[int] = mapped_column(ForeignKey("roles.id"), index=True)
-    cargo_id: Mapped[int] = mapped_column(ForeignKey("cargos.id"), index=True)
+    cargo_id: Mapped[int] = mapped_column(ForeignKey("cargos.id"), index=True, nullable=False)
 
+    # N:1 relationship with Role
     role: Mapped["Role"] = relationship("Role", back_populates="users")
+
+    # N:1 relationship with Cargo
     cargo: Mapped["Cargo"] = relationship("Cargo", back_populates="users")
     
-    area_responsable: Mapped["Area"] = relationship("Area", back_populates="responsable")
+    # 1:1 relationship with Area (responsable)
+    area_responsable: Mapped[Optional["Area"]] = relationship("Area", back_populates="responsable", uselist=False)
