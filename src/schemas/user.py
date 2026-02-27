@@ -12,12 +12,12 @@ class UserBase(BaseModel):
 
 class UserCreate(UserBase):
     password: str = Field(min_length=6, max_length=128)
-    role_ids: list[int] = Field(default_factory=list)
+    role_id: int = Field(gt=0)
 
 
 class UserRead(UserBase):
     id: int
-    roles: list[RoleRead] = Field(default_factory=list)
+    role: RoleRead | None = None
 
     model_config = {"from_attributes": True}
 
@@ -28,4 +28,4 @@ class UserPublic(BaseModel):
     email: str
     full_name: str | None = None
     is_active: bool
-    roles: list[str]
+    role: str | None

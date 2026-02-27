@@ -21,11 +21,8 @@ def create_role(db: Session, name: str, description: str | None = None) -> Role:
     return role
 
 
-def get_roles_by_ids(db: Session, role_ids: list[int]) -> list[Role]:
-    if not role_ids:
-        return []
-
-    roles = list(db.scalars(select(Role).where(Role.id.in_(role_ids))).all())
-    if len(roles) != len(set(role_ids)):
-        raise HTTPException(status_code=400, detail="Uno o más role_ids no existen")
-    return roles
+def get_role_by_id(db: Session, role_id: int) -> Role:
+    role = db.scalar(select(Role).where(Role.id == role_id))
+    if role is None:
+        raise HTTPException(status_code=400, detail="El role_id no existe")
+    return role

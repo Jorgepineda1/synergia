@@ -14,7 +14,7 @@ def to_public_user(user: User) -> UserPublic:
         email=user.email,
         full_name=user.full_name,
         is_active=user.is_active,
-        roles=[role.name for role in user.roles],
+        role=user.role.name if user.role else None,
     )
 
 

@@ -40,5 +40,5 @@ def create_user(
         password=payload.password,
         full_name=payload.full_name,
         is_active=payload.is_active,
-        role_ids=payload.role_ids,
+        role_id=payload.role_id,
     )

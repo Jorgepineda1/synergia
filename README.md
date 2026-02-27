@@ -13,7 +13,7 @@ En este primer sprint el objetivo es dejar lista la base del backend con:
 
 - Configuración base de proyecto en FastAPI
 - Conexión a PostgreSQL con SQLAlchemy
-- Modelos `User` y `Role` con relación muchos-a-muchos
+- Modelos `User` y `Role` con relación muchos-usuarios-a-un-rol
 - Endpoints de autenticación (`login`, `me`)
 - Endpoints de usuarios y roles protegidos por roles
 - Seed inicial de roles y usuario administrador
@@ -36,7 +36,7 @@ src/
   dependencies/
     deps.py               # auth Basic + autorización por roles
   models/
-    user.py               # modelo User + tabla user_roles
+    user.py               # modelo User (FK role_id)
     role.py               # modelo Role
   schemas/
     auth.py               # DTOs de login
@@ -77,7 +77,7 @@ Variables principales:
 Ejemplo (Postgres local o en Docker con puerto expuesto):
 
 ```env
-DATABASE_URL=postgresql+psycopg2://postgres:postgres@localhost:5432/onboarding_db
+DATABASE_URL=postgresql+psycopg://postgres:postgres@localhost:5432/onboarding_db
 ```
 
 ## Ejecución Local (Entorno Virtual)
@@ -120,7 +120,7 @@ docker compose logs -f db
 Asegúrate de que tu `.env` tenga:
 
 ```env
-DATABASE_URL=postgresql+psycopg2://postgres:postgres@localhost:5432/onboarding_db
+DATABASE_URL=postgresql+psycopg://postgres:postgres@localhost:5432/onboarding_db
 ```
 
 Luego ejecuta la app local:
@@ -140,12 +140,26 @@ La API quedará en:
 
 - [http://localhost:8000/docs](http://localhost:8000/docs)
 
+## Migraciones con Alembic
+
+Antes de levantar la API, aplica migraciones:
+
+```bash
+alembic upgrade head
+```
+
+Para crear una nueva migración a partir de cambios en modelos:
+
+```bash
+alembic revision --autogenerate -m "descripcion_del_cambio"
+alembic upgrade head
+```
+
 ## Seed Inicial (Automático)
 
-Al iniciar la app por primera vez:
+Al iniciar la app:
 
-- crea tablas (`create_all`)
-- crea roles por defecto
+- crea roles por defecto si no existen
 - crea un usuario administrador inicial si no existe
 
 Roles por defecto:
@@ -226,7 +240,7 @@ Se maneja:
   "full_name": "Admin RRHH",
   "password": "secret123",
   "is_active": true,
-  "role_ids": [2]
+  "role_id": 2
 }
 ```
 
@@ -242,7 +256,6 @@ Esta separación facilita escalar el proyecto en los siguientes sprints (onboard
 
 ## Próximos Pasos Recomendados
 
-- Migraciones con `Alembic` (reemplazar `create_all` en entornos más serios)
 - Módulo `onboarding` (HU1 / HU2)
 - Auditoría de cambios
 - Tests (unitarios para `services` e integración para `routes`)

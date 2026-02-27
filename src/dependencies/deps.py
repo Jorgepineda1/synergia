@@ -33,8 +33,8 @@ def require_roles(*allowed_roles: str) -> Callable[[User], User]:
     def dependency(
         current_user: Annotated[User, Depends(get_current_user)],
     ) -> User:
-        user_roles = {role.name for role in current_user.roles}
-        if not user_roles.intersection(allowed_roles):
+        role_name = current_user.role.name if current_user.role else None
+        if role_name not in allowed_roles:
             raise HTTPException(
                 status_code=403,
                 detail=f"Se requiere uno de estos roles: {', '.join(allowed_roles)}",

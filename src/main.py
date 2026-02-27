@@ -8,13 +8,12 @@ from src.routes.health import router as health_router
 from src.routes.roles import router as roles_router
 from src.routes.users import router as users_router
 from src.settings.config import settings
-from src.settings.database import Base, SessionLocal, engine
+from src.settings.database import SessionLocal
 from src.settings.init_data import seed_initial_data
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    Base.metadata.create_all(bind=engine)
     db = SessionLocal()
     try:
         seed_initial_data(db)
