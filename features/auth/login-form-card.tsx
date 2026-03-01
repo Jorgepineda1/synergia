@@ -2,8 +2,6 @@
 
 import type { FormEvent } from "react";
 
-import { Field } from "@/components/ui/field";
-
 export function LoginFormCard({
   loading,
   loginForm,
@@ -18,48 +16,72 @@ export function LoginFormCard({
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
 }) {
   return (
-    <form
-      onSubmit={onSubmit}
-      className="rounded-3xl border border-brand.primary/15 bg-white/95 p-7 shadow-[0_30px_90px_-60px_rgba(14,17,22,0.55)]"
-    >
-      <div className="mb-5">
-        <p className="text-xs font-semibold uppercase tracking-[0.22em] text-brand.gray">
-          Acceso seguro
-        </p>
-        <h2 className="mt-2 text-2xl font-semibold tracking-tight">
-          Iniciar sesion
-        </h2>
-        <p className="mt-2 text-sm text-black/65">
-          Usa credenciales del backend. Demo por defecto:{" "}
-          <span className="font-semibold text-brand.primary">admin/admin123</span>
-        </p>
+    <form onSubmit={onSubmit} style={{ maxWidth: "400px" }}>
+      <h1 style={{ marginBottom: "24px", textAlign: "center" }}>Login</h1>
+
+      <div style={{ marginBottom: "16px" }}>
+        <input
+          type="text"
+          placeholder="Usuario"
+          value={loginForm.username}
+          onChange={(e) =>
+            setLoginForm((prev) => ({ ...prev, username: e.target.value }))
+          }
+          style={{
+            width: "100%",
+            padding: "10px",
+            border: "1px solid #ccc",
+            borderRadius: "4px",
+            fontSize: "14px",
+            boxSizing: "border-box"
+          }}
+        />
       </div>
 
-      <div className="grid gap-4">
-        <Field
-          label="Usuario"
-          value={loginForm.username}
-          onChange={(value) =>
-            setLoginForm((prev) => ({ ...prev, username: value }))
-          }
-        />
-        <Field
-          label="Contrasena"
+      <div style={{ marginBottom: "24px" }}>
+        <input
           type="password"
+          placeholder="Contraseña"
           value={loginForm.password}
-          onChange={(value) =>
-            setLoginForm((prev) => ({ ...prev, password: value }))
+          onChange={(e) =>
+            setLoginForm((prev) => ({ ...prev, password: e.target.value }))
           }
+          style={{
+            width: "100%",
+            padding: "10px",
+            border: "1px solid #ccc",
+            borderRadius: "4px",
+            fontSize: "14px",
+            boxSizing: "border-box"
+          }}
         />
       </div>
 
       <button
         type="submit"
         disabled={loading}
-        className="mt-6 w-full rounded-lg border-black"
+        style={{
+          width: "100%",
+          padding: "12px",
+          backgroundColor: loading ? "#ccc" : "#1B365D",
+          color: "#fff",
+          border: "none",
+          borderRadius: "4px",
+          fontSize: "16px",
+          fontWeight: "bold",
+          cursor: loading ? "not-allowed" : "pointer",
+          transition: "background-color 0.3s"
+        }}
       >
-        {loading ? "Validando acceso..." : "Entrar al panel"}
+        {loading ? "Cargando..." : "Ingresar"}
       </button>
+
+      <p style={{ marginTop: "20px", textAlign: "center", fontSize: "14px" }}>
+        ¿No tienes cuenta?{" "}
+        <a href="/register" style={{ color: "#0070f3", textDecoration: "none", fontWeight: "bold" }}>
+          Regístrate aquí
+        </a>
+      </p>
     </form>
   );
 }

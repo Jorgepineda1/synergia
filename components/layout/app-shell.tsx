@@ -11,7 +11,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const session = useAuthSessionContext();
 
-  const showShell = pathname !== "/";
+  const showShell = pathname !== "/" && pathname !== "/login";
 
   async function handleRefresh() {
     try {
