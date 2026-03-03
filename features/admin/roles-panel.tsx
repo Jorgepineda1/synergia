@@ -25,8 +25,13 @@ export function RolesPanel({
   return (
     <Panel title="Roles" right={<PillBadge label={`${roles.length} registros`} />}>
       <SimpleTable
-        headers={["ID", "Nombre", "Descripcion"]}
-        rows={roles.map((role) => [String(role.id), role.name, role.description ?? "-"])}
+        headers={["ID", "Nombre", "Descripcion", "Estado"]}
+        rows={roles.map((role) => [
+          String(role.id),
+          role.name,
+          role.description ?? "-",
+          role.state ? "Activo" : "Inactivo"
+        ])}
       />
 
       {isRoot ? (

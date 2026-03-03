@@ -5,21 +5,24 @@ import type { FormEvent } from "react";
 import { Field } from "@/components/ui/field";
 import { PillBadge } from "@/components/ui/pill-badge";
 import { Panel } from "@/components/ui/panel";
+import type { Cargo } from "@/lib/types/cargo";
 import type { Role } from "@/lib/types/role";
 import type { UserRead } from "@/lib/types/user";
 
 export function UsersPanel({
   users,
   roles,
+  cargos,
   isRoot,
   loading,
   userForm,
   setUserForm,
   onCreateUser,
-  onToggleRole
+  onSelectRole
 }: {
   users: UserRead[];
   roles: Role[];
+  cargos: Cargo[];
   isRoot: boolean;
   loading: boolean;
   userForm: {
@@ -28,7 +31,8 @@ export function UsersPanel({
     fullName: string;
     password: string;
     isActive: boolean;
-    roleIds: number[];
+    roleId: number | null;
+    cargoId: string;
   };
   setUserForm: React.Dispatch<
     React.SetStateAction<{
@@ -37,11 +41,12 @@ export function UsersPanel({
       fullName: string;
       password: string;
       isActive: boolean;
-      roleIds: number[];
+      roleId: number | null;
+      cargoId: string;
     }>
   >;
   onCreateUser: (event: FormEvent<HTMLFormElement>) => void;
-  onToggleRole: (roleId: number) => void;
+  onSelectRole: (roleId: number) => void;
 }) {
   return (
     <Panel title="Usuarios" right={<PillBadge label={`${users.length} registros`} />}>
@@ -51,7 +56,9 @@ export function UsersPanel({
             <tr className="border-b border-black/10 text-black/60">
               <th className="px-3 py-2 font-medium">Usuario</th>
               <th className="px-3 py-2 font-medium">Email</th>
-              <th className="px-3 py-2 font-medium">Roles</th>
+              <th className="px-3 py-2 font-medium">Rol</th>
+              <th className="px-3 py-2 font-medium">Cargo</th>
+              <th className="px-3 py-2 font-medium">Estructura</th>
               <th className="px-3 py-2 font-medium">Estado</th>
             </tr>
           </thead>
@@ -67,25 +74,29 @@ export function UsersPanel({
                 <td className="px-3 py-2">{user.email}</td>
                 <td className="px-3 py-2">
                   <div className="flex flex-wrap gap-1">
-                    {user.roles.map((role) => (
-                      <span
-                        key={`${user.id}-${role.id}`}
-                        className="rounded-full bg-brand.accent/10 px-2 py-0.5 text-xs font-semibold text-brand.primary"
-                      >
-                        {role.name}
-                      </span>
-                    ))}
+                    <span className="rounded-full bg-brand.accent/10 px-2 py-0.5 text-xs font-semibold text-brand.primary">
+                      {user.role?.name ?? "Sin rol"}
+                    </span>
                   </div>
+                </td>
+                <td className="px-3 py-2">
+                  <p className="font-medium">{user.cargo?.name ?? "Sin cargo"}</p>
+                </td>
+                <td className="px-3 py-2 text-xs text-black/60">
+                  <p>{user.cargo?.area.name ?? "Sin area"}</p>
+                  <p>{user.cargo?.area.gerencia.name ?? "Sin gerencia"}</p>
                 </td>
                 <td className="px-3 py-2">
                   <span
                     className={
-                      user.is_active
+                      user.state && user.is_active
                         ? "rounded-full bg-emerald-50 px-2 py-1 text-xs font-semibold text-emerald-700"
-                        : "rounded-full bg-gray-100 px-2 py-1 text-xs font-semibold text-gray-600"
+                        : !user.state
+                          ? "rounded-full bg-rose-50 px-2 py-1 text-xs font-semibold text-rose-700"
+                          : "rounded-full bg-gray-100 px-2 py-1 text-xs font-semibold text-gray-600"
                     }
                   >
-                    {user.is_active ? "Activo" : "Inactivo"}
+                    {user.state ? (user.is_active ? "Activo" : "Inactivo") : "Eliminado"}
                   </span>
                 </td>
               </tr>
@@ -127,7 +138,7 @@ export function UsersPanel({
               setUserForm((prev) => ({ ...prev, fullName: value }))
             }
           />
-          <div className="grid gap-3 md:grid-cols-[1fr_auto] md:items-end">
+          <div className="grid gap-3 md:grid-cols-2">
             <Field
               label="Contrasena"
               type="password"
@@ -137,6 +148,26 @@ export function UsersPanel({
               }
               minLength={6}
             />
+            <label className="grid gap-1 text-sm">
+              <span className="font-medium text-black/70">Cargo</span>
+              <select
+                className="h-[42px] rounded-xl border border-black/10 bg-white px-3 text-sm outline-none focus:border-brand.primary"
+                value={userForm.cargoId}
+                onChange={(event) =>
+                  setUserForm((prev) => ({ ...prev, cargoId: event.target.value }))
+                }
+                required
+              >
+                <option value="">Selecciona un cargo</option>
+                {cargos.map((cargo) => (
+                  <option key={`cargo-${cargo.id}`} value={cargo.id}>
+                    {cargo.name} · {cargo.area.name} · {cargo.area.gerencia.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <div>
             <label className="inline-flex h-[42px] items-center gap-2 rounded-xl border border-black/10 bg-white px-3 text-sm">
               <input
                 type="checkbox"
@@ -149,7 +180,7 @@ export function UsersPanel({
             </label>
           </div>
           <div className="grid gap-2">
-            <p className="text-sm font-medium">Roles asignados</p>
+            <p className="text-sm font-medium">Rol asignado</p>
             <div className="grid gap-2 md:grid-cols-2">
               {roles.map((role) => (
                 <label
@@ -157,9 +188,10 @@ export function UsersPanel({
                   className="inline-flex items-center gap-2 rounded-xl border border-black/10 bg-white px-3 py-2 text-sm hover:border-brand.primary/25"
                 >
                   <input
-                    type="checkbox"
-                    checked={userForm.roleIds.includes(role.id)}
-                    onChange={() => onToggleRole(role.id)}
+                    type="radio"
+                    name="roleId"
+                    checked={userForm.roleId === role.id}
+                    onChange={() => onSelectRole(role.id)}
                   />
                   <span>{role.name}</span>
                 </label>

@@ -29,5 +29,9 @@ export async function apiFetch<T>(
     throw new Error(detail);
   }
 
+  if (response.status === 204) {
+    return undefined as T;
+  }
+
   return response.json() as Promise<T>;
 }

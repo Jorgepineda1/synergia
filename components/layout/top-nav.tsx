@@ -1,10 +1,10 @@
 import Link from "next/link";
 
 import { BrandLogo } from "@/components/brand/brand-logo";
-import type { UserPublic } from "@/lib/types/user";
+import type { UserSession } from "@/lib/types/user";
 
 type TopNavProps = {
-  currentUser: UserPublic | null;
+  currentUser: UserSession | null;
   loading?: boolean;
   onRefresh?: () => void;
   onLogout?: () => void;

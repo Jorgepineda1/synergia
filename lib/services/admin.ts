@@ -1,13 +1,27 @@
 import { apiFetch } from "@/lib/http";
+import type { Cargo } from "@/lib/types/cargo";
+import type { Page } from "@/lib/types/pagination";
 import type { Role } from "@/lib/types/role";
 import type { UserRead } from "@/lib/types/user";
 
 export function listRoles(authHeader: string) {
-  return apiFetch<Role[]>("/api/v1/roles/", undefined, authHeader);
+  return apiFetch<Page<Role>>("/api/roles/all", undefined, authHeader);
+}
+
+export function listActiveRoles(authHeader: string) {
+  return apiFetch<Page<Role>>("/api/roles/", undefined, authHeader);
+}
+
+export function listActiveCargos(authHeader: string) {
+  return apiFetch<Page<Cargo>>("/api/cargos/", undefined, authHeader);
 }
 
 export function listUsers(authHeader: string) {
-  return apiFetch<UserRead[]>("/api/v1/users/", undefined, authHeader);
+  return apiFetch<Page<UserRead>>("/api/users/all", undefined, authHeader);
+}
+
+export function listActiveUsers(authHeader: string) {
+  return apiFetch<Page<UserRead>>("/api/users/", undefined, authHeader);
 }
 
 export function createRole(
@@ -15,7 +29,7 @@ export function createRole(
   payload: { name: string; description: string | null }
 ) {
   return apiFetch<Role>(
-    "/api/v1/roles/",
+    "/api/roles/",
     {
       method: "POST",
       body: JSON.stringify(payload)
@@ -29,14 +43,15 @@ export function createUser(
   payload: {
     username: string;
     email: string;
-    full_name: string | null;
+    full_name: string;
     password: string;
     is_active: boolean;
-    role_ids: number[];
+    role_id: number;
+    cargo_id: number;
   }
 ) {
   return apiFetch<UserRead>(
-    "/api/v1/users/",
+    "/api/users/",
     {
       method: "POST",
       body: JSON.stringify(payload)

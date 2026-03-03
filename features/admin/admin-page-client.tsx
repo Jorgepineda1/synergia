@@ -14,7 +14,7 @@ import { useAuthSessionContext } from "@/providers/auth-session-provider";
 export function AdminPageClient() {
   const router = useRouter();
   const session = useAuthSessionContext();
-  const { roles, users, load, clear, createRole, createUser } = useAdminData();
+  const { roles, cargos, users, load, clear, createRole, createUser } = useAdminData();
 
   const [roleForm, setRoleForm] = useState({ name: "", description: "" });
   const [userForm, setUserForm] = useState({
@@ -23,7 +23,8 @@ export function AdminPageClient() {
     fullName: "",
     password: "",
     isActive: true,
-    roleIds: [] as number[]
+    roleId: null as number | null,
+    cargoId: ""
   });
 
   useEffect(() => {
@@ -34,7 +35,7 @@ export function AdminPageClient() {
       return;
     }
 
-    void load(session.authHeader, session.canViewAdmin).catch((err: unknown) => {
+    void load(session.authHeader, session.canViewAdmin, session.isRoot).catch((err: unknown) => {
       const message =
         err instanceof Error ? err.message : "No se pudo cargar informacion";
       session.setError(message);
@@ -47,6 +48,7 @@ export function AdminPageClient() {
     session.booting,
     session.canViewAdmin,
     session.currentUser,
+    session.isRoot,
     session.setError
   ]);
 
@@ -80,10 +82,11 @@ export function AdminPageClient() {
       const created = await createUser(session.authHeader, {
         username: userForm.username,
         email: userForm.email,
-        full_name: userForm.fullName || null,
+        full_name: userForm.fullName,
         password: userForm.password,
         is_active: userForm.isActive,
-        role_ids: userForm.roleIds
+        role_id: Number(userForm.roleId),
+        cargo_id: Number(userForm.cargoId)
       });
 
       setUserForm({
@@ -92,7 +95,8 @@ export function AdminPageClient() {
         fullName: "",
         password: "",
         isActive: true,
-        roleIds: []
+        roleId: null,
+        cargoId: ""
       });
       session.setNotice(`Usuario ${created.username} creado.`);
     } catch (err) {
@@ -102,13 +106,8 @@ export function AdminPageClient() {
     }
   }
 
-  function toggleRoleSelection(roleId: number) {
-    setUserForm((prev) => ({
-      ...prev,
-      roleIds: prev.roleIds.includes(roleId)
-        ? prev.roleIds.filter((id) => id !== roleId)
-        : [...prev.roleIds, roleId]
-    }));
+  function selectRole(roleId: number) {
+    setUserForm((prev) => ({ ...prev, roleId }));
   }
 
   if (session.booting || !session.currentUser) {
@@ -148,12 +147,13 @@ export function AdminPageClient() {
           <UsersPanel
             users={users}
             roles={roles}
+            cargos={cargos}
             isRoot={session.isRoot}
             loading={session.loading}
             userForm={userForm}
             setUserForm={setUserForm}
             onCreateUser={handleCreateUser}
-            onToggleRole={toggleRoleSelection}
+            onSelectRole={selectRole}
           />
         </section>
       ) : null}
