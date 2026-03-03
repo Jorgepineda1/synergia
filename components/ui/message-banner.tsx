@@ -7,7 +7,7 @@ export function MessageBanner({
 }) {
   const styles =
     variant === "success"
-      ? "border-brand.primary/25 bg-brand.primary/5 text-brand.primary"
+      ? "border-emerald-200 bg-emerald-50 text-emerald-700"
       : "border-danger/20 bg-danger/5 text-danger";
 
   return (

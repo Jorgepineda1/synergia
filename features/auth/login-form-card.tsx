@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import type { FormEvent } from "react";
 
 export function LoginFormCard({
@@ -16,71 +17,56 @@ export function LoginFormCard({
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
 }) {
   return (
-    <form onSubmit={onSubmit} style={{ maxWidth: "400px" }}>
-      <h1 style={{ marginBottom: "24px", textAlign: "center" }}>Login</h1>
+    <form onSubmit={onSubmit} className="grid gap-5">
+      <div>
+        <p className="text-xs font-semibold uppercase tracking-[0.28em] text-brand.primary">
+          Acceso seguro
+        </p>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-ink">Iniciar sesión</h1>
+        <p className="mt-2 text-sm text-brand.gray">
+          Ingresa con tus credenciales corporativas para continuar.
+        </p>
+      </div>
 
-      <div style={{ marginBottom: "16px" }}>
+      <label className="grid gap-1.5 text-sm">
+        <span className="font-medium text-black/70">Usuario</span>
         <input
           type="text"
-          placeholder="Usuario"
+          placeholder="Tu usuario"
           value={loginForm.username}
           onChange={(e) =>
             setLoginForm((prev) => ({ ...prev, username: e.target.value }))
           }
-          style={{
-            width: "100%",
-            padding: "10px",
-            border: "1px solid #ccc",
-            borderRadius: "4px",
-            fontSize: "14px",
-            boxSizing: "border-box"
-          }}
+          className="rounded-2xl border border-black/10 bg-white px-4 py-3 outline-none transition focus:border-brand.primary"
         />
-      </div>
+      </label>
 
-      <div style={{ marginBottom: "24px" }}>
+      <label className="grid gap-1.5 text-sm">
+        <span className="font-medium text-black/70">Contraseña</span>
         <input
           type="password"
-          placeholder="Contraseña"
+          placeholder="Tu contraseña"
           value={loginForm.password}
           onChange={(e) =>
             setLoginForm((prev) => ({ ...prev, password: e.target.value }))
           }
-          style={{
-            width: "100%",
-            padding: "10px",
-            border: "1px solid #ccc",
-            borderRadius: "4px",
-            fontSize: "14px",
-            boxSizing: "border-box"
-          }}
+          className="rounded-2xl border border-black/10 bg-white px-4 py-3 outline-none transition focus:border-brand.primary"
         />
-      </div>
+      </label>
 
       <button
         type="submit"
         disabled={loading}
-        style={{
-          width: "100%",
-          padding: "12px",
-          backgroundColor: loading ? "#ccc" : "#1B365D",
-          color: "#fff",
-          border: "none",
-          borderRadius: "4px",
-          fontSize: "16px",
-          fontWeight: "bold",
-          cursor: loading ? "not-allowed" : "pointer",
-          transition: "background-color 0.3s"
-        }}
+        className="rounded-2xl bg-gradient-to-r from-brand.primary to-brand.accent px-4 py-3 text-base font-semibold text-white shadow-[0_18px_40px_-24px_rgba(86,162,164,0.95)] transition hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50"
       >
-        {loading ? "Cargando..." : "Ingresar"}
+        {loading ? "Ingresando..." : "Ingresar"}
       </button>
 
-      <p style={{ marginTop: "20px", textAlign: "center", fontSize: "14px" }}>
+      <p className="text-center text-sm text-brand.gray">
         ¿No tienes cuenta?{" "}
-        <a href="/register" style={{ color: "#0070f3", textDecoration: "none", fontWeight: "bold" }}>
+        <Link href="/register" className="font-semibold text-brand.primary">
           Regístrate aquí
-        </a>
+        </Link>
       </p>
     </form>
   );

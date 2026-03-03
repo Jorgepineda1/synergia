@@ -1,5 +1,5 @@
-import { AdminPageClient } from "@/features/admin/admin-page-client";
+import { AdminHomeView } from "@/features/admin/admin-home-view";
 
 export default function AdminPage() {
-  return <AdminPageClient />;
+  return <AdminHomeView />;
 }

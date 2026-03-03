@@ -11,7 +11,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const session = useAuthSessionContext();
 
-  const showShell = pathname !== "/" && pathname !== "/login";
+  const showShell =
+    pathname !== "/" && pathname !== "/login" && pathname !== "/register";
 
   async function handleRefresh() {
     try {
@@ -27,19 +28,23 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   if (!showShell) {
-    return <>{children}</>;
+    return (
+      <main className="flex min-h-screen items-center justify-center px-4 py-8 sm:px-6">
+        {children}
+      </main>
+    );
   }
 
   return (
-    <main className="min-h-screen text-ink">
+    <main className="flex-1 text-ink">
       <TopNav
         currentUser={session.currentUser}
+        pathname={pathname}
         loading={session.loading}
         onRefresh={session.currentUser ? handleRefresh : undefined}
         onLogout={session.currentUser ? handleLogout : undefined}
       />
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-5 sm:px-6 lg:px-8">
-
         {session.error ? (
           <MessageBanner variant="error" message={session.error} />
         ) : null}

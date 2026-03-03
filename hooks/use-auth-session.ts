@@ -39,6 +39,16 @@ export function useAuthSession() {
     })();
   }, []);
 
+  useEffect(() => {
+    if (!notice) return;
+
+    const timeoutId = window.setTimeout(() => {
+      setNotice(null);
+    }, 5000);
+
+    return () => window.clearTimeout(timeoutId);
+  }, [notice]);
+
   async function login(payload: LoginRequest) {
     setLoading(true);
     setError(null);
