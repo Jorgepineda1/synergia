@@ -1,5 +1,6 @@
 from pydantic import BaseModel, Field
 
+from src.schemas.cargo import CargoRead
 from src.schemas.role import RoleRead
 
 
@@ -18,7 +19,9 @@ class UserCreate(UserBase):
 
 class UserRead(UserBase):
     id: int
+    state: bool
     role: RoleRead | None = None
+    cargo: CargoRead | None = None
 
     model_config = {"from_attributes": True}
 
@@ -30,3 +33,12 @@ class UserPublic(BaseModel):
     full_name: str
     is_active: bool
     role: str | None
+    
+class UserUpdate(BaseModel):
+    username: str | None = Field(default=None, min_length=3, max_length=50)
+    email: str | None = Field(default=None, min_length=5, max_length=120)
+    full_name: str | None = Field(default=None, min_length=1, max_length=120)
+    is_active: bool | None = None
+    password: str | None = Field(default=None, min_length=6, max_length=128)
+    role_id: int | None = Field(default=None, gt=0)
+    cargo_id: int | None = Field(default=None, gt=0)

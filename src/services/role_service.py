@@ -1,12 +1,26 @@
 from fastapi import HTTPException
-from sqlalchemy import select
+from fastapi_pagination import Page
+from fastapi_pagination.ext.sqlalchemy import paginate
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from src.models.role import Role
+from src.schemas.role import RoleUpdate
 
 
-def list_roles(db: Session) -> list[Role]:
-    return list(db.scalars(select(Role).order_by(Role.id)).all())
+def list_roles(
+    db: Session,
+    *,
+    state: bool | None,
+    search: str | None = None,
+) -> Page[Role]:
+    query = select(Role).order_by(Role.id)
+    if search:
+        normalized_search = f"%{search.strip().lower()}%"
+        query = query.where(func.lower(Role.name).like(normalized_search))
+    if state is not None:
+        query = query.where(Role.state == state)
+    return paginate(db, query)
 
 
 def create_role(db: Session, name: str, description: str | None = None) -> Role:
@@ -24,5 +38,37 @@ def create_role(db: Session, name: str, description: str | None = None) -> Role:
 def get_role_by_id(db: Session, role_id: int) -> Role:
     role = db.scalar(select(Role).where(Role.id == role_id))
     if role is None:
-        raise HTTPException(status_code=400, detail="El role_id no existe")
+        raise HTTPException(status_code=404, detail="Rol no encontrado")
     return role
+
+
+def update_role(db: Session, role_id: int, payload: RoleUpdate) -> Role:
+    role = db.get(Role, role_id)
+    if role is None:
+        raise HTTPException(status_code=404, detail="Rol no encontrado")
+
+    if payload.name is not None:
+        normalized_name = payload.name.upper()
+        existing_role = db.scalar(select(Role).where(Role.name == normalized_name, Role.id != role_id))
+        if existing_role:
+            raise HTTPException(status_code=409, detail="El nombre del rol ya existe")
+        role.name = normalized_name
+
+    if payload.description is not None:
+        role.description = payload.description
+
+    if payload.state is not None:
+        role.state = payload.state
+
+    db.commit()
+    db.refresh(role)
+    return role
+  
+
+def delete_role(db: Session, role_id: int) -> None:
+    role = db.get(Role, role_id)
+    if role is None:
+        raise HTTPException(status_code=404, detail="Rol no encontrado")
+
+    role.state = False
+    db.commit()

@@ -1,4 +1,4 @@
-from typing import TYPE_CHECKING, List
+from typing import TYPE_CHECKING, List, Optional
 from sqlalchemy import String, ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -9,16 +9,31 @@ if TYPE_CHECKING:
     from src.models.cargos import Cargo
     from src.models.gerencia import Gerencia
     
-class Area (Base):
+class Area(Base):
     __tablename__ = "areas"
 
     id: Mapped[int] = mapped_column(primary_key=True, index=True)
     name: Mapped[str] = mapped_column(String(100), unique=True, index=True, nullable=False)
-    id_responsable: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False, index=True, unique=True)
+    id_responsable: Mapped[int | None] = mapped_column(
+        ForeignKey(
+            "users.id",
+            name="fk_areas_responsable_users",
+            use_alter=True,
+        ),
+        nullable=True,
+        index=True,
+        unique=True,
+    )
     id_gerencia: Mapped[int] = mapped_column(ForeignKey("gerencia.id"), nullable=False, index=True)
+    state: Mapped[bool] = mapped_column(default=True, nullable=False)
     
     # 1:1 relationship with User (responsable)
-    responsable: Mapped["User"] = relationship("User", back_populates="area_responsable", uselist=False, foreign_keys=[id_responsable])
+    responsable: Mapped[Optional["User"]] = relationship(
+        "User",
+        back_populates="area_responsable",
+        uselist=False,
+        foreign_keys=[id_responsable],
+    )
 
     # 1:N relationship with Cargo
     cargos: Mapped[List["Cargo"]] = relationship("Cargo", back_populates="area")

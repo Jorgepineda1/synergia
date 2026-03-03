@@ -4,8 +4,10 @@ from typing import Annotated
 from fastapi import Depends, HTTPException
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
+from src.models.area import Area
+from src.models.cargos import Cargo
 from src.models.user import User
 from src.settings.database import get_db
 from src.settings.security import unauthorized_exception, verify_password
@@ -21,9 +23,19 @@ def get_current_user(
     if credentials is None:
         raise unauthorized_exception("Debes autenticarte con Basic Auth")
 
-    user = db.scalar(select(User).where(User.username == credentials.username))
+    stmt = (
+        select(User)
+        .options(
+            selectinload(User.role),
+            selectinload(User.cargo).selectinload(Cargo.area).selectinload(Area.gerencia),
+        )
+        .where(User.username == credentials.username)
+    )
+    user = db.scalar(stmt)
     if not user or not verify_password(credentials.password, user.hashed_password):
         raise unauthorized_exception()
+    if not user.state:
+        raise HTTPException(status_code=403, detail="Usuario eliminado")
     if not user.is_active:
         raise HTTPException(status_code=403, detail="Usuario inactivo")
     return user

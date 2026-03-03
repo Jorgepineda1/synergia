@@ -1,6 +1,6 @@
 from fastapi import HTTPException
 from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 from src.models.user import User
 from src.schemas.user import UserPublic
@@ -19,9 +19,12 @@ def to_public_user(user: User) -> UserPublic:
 
 
 def login_user(db: Session, username: str, password: str) -> User:
-    user = db.scalar(select(User).where(User.username == username))
+    stmt = select(User).options(selectinload(User.role)).where(User.username == username)
+    user = db.scalar(stmt)
     if not user or not verify_password(password, user.hashed_password):
         raise HTTPException(status_code=401, detail="Usuario o contraseña inválidos")
+    if not user.state:
+        raise HTTPException(status_code=403, detail="Usuario eliminado")
     if not user.is_active:
         raise HTTPException(status_code=403, detail="Usuario inactivo")
     return user

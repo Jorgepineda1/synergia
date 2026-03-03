@@ -18,8 +18,9 @@ class User(Base):
     full_name: Mapped[str] = mapped_column(String(120), nullable=False)
     hashed_password: Mapped[str] = mapped_column(String(255), nullable=False)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
-    role_id: Mapped[int] = mapped_column(ForeignKey("roles.id"), index=True)
+    role_id: Mapped[int] = mapped_column(ForeignKey("roles.id"), index=True, nullable=False)
     cargo_id: Mapped[int] = mapped_column(ForeignKey("cargos.id"), index=True, nullable=False)
+    state: Mapped[bool] = mapped_column(default=True, nullable=False)
 
     # N:1 relationship with Role
     role: Mapped["Role"] = relationship("Role", back_populates="users")

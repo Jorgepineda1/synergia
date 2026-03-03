@@ -12,5 +12,12 @@ class RoleCreate(RoleBase):
 
 class RoleRead(RoleBase):
     id: int
+    state: bool
 
     model_config = {"from_attributes": True}
+
+
+class RoleUpdate(BaseModel):
+    name: str | None = Field(default=None, min_length=2, max_length=50)
+    description: str | None = Field(default=None, max_length=255)
+    state: bool | None = None
