@@ -12,16 +12,19 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        ink: "#0E1116",
-        sand: "#F5F1E8",
-        accent: "#0F766E",
+        ink: "#0B1E2E",
+        sand: "#F7F8FA",
+        accent: "#1C9454",
         danger: "#BE123C",
         brand: {
-          primary: "#56A2A4",
-          teal2: "#6CCBC9",
-          accent: "#75CCD9",
-          sky: "#88CAE5",
-          gray: "#7A7A7A"
+          primary: "#14446C",
+          teal2: "#1C9454",
+          accent: "#1C9454",
+          sky: "#CC9C44",
+          gold: "#CC9C44",
+          gray: "#4A5A6A",
+          white: "#FFFFFF",
+          black: "#000000"
         }
       }
     }

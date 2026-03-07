@@ -59,37 +59,16 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="grid w-full max-w-5xl gap-6 rounded-[2.25rem] border border-white/80 bg-white/90 p-6 shadow-[0_30px_100px_-60px_rgba(14,17,22,0.55)] backdrop-blur lg:grid-cols-[0.92fr_1.08fr] lg:p-8">
-      <div className="relative overflow-hidden rounded-[2rem] bg-[linear-gradient(145deg,_rgba(136,202,229,0.18),_rgba(86,162,164,0.18)_45%,_rgba(245,241,232,0.95))] p-8">
-        <div className="relative flex h-full flex-col justify-between gap-6">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.28em] text-brand.primary">
-              Registro
-            </p>
-            <h1 className="mt-3 text-4xl font-semibold tracking-tight text-ink">
-              Crear cuenta
-            </h1>
-            <p className="mt-4 text-sm leading-6 text-brand.gray">
-              El frontend ya tiene flujo de registro implementado hacia
-              <code className="mx-1 rounded bg-white/70 px-1.5 py-0.5 text-xs">
-                /api/v1/auth/register
-              </code>
-              pero no pude validar el backend desde este workspace.
-            </p>
-          </div>
-
-          <div className="flex items-center justify-center rounded-[1.75rem] border border-white/60 bg-white/70 p-8 shadow-inner">
-            <Image
-              src="/brand/logo_dark.svg"
-              alt="LabSoft"
-              width={220}
-              height={88}
-              priority
-            />
-          </div>
-        </div>
+    <div className="grid w-full max-w-5xl gap-6 rounded-[2.25rem] border border-white/80 bg-white/90 p-6 shadow-[0_30px_100px_-60px_rgba(14,17,22,0.55)] backdrop-blur lg:grid-cols-[1fr_1fr] lg:p-8">
+      <div className="flex min-h-[460px] items-center justify-center rounded-[2rem] border border-black/5 bg-white/70 p-8">
+        <Image
+          src="/brand/light/logo-full-w512.png"
+          alt="Sinergia Financiera"
+          width={320}
+          height={309}
+          priority
+        />
       </div>
-
       <div className="rounded-[2rem] border border-black/5 bg-white p-6 lg:p-8">
         <form onSubmit={handleRegister} className="grid gap-4">
           <div>
@@ -171,7 +150,7 @@ export default function RegisterPage() {
           <button
             type="submit"
             disabled={loading}
-            className="rounded-2xl bg-gradient-to-r from-brand.primary to-brand.accent px-4 py-3 text-base font-semibold text-white shadow-[0_18px_40px_-24px_rgba(86,162,164,0.95)] disabled:cursor-not-allowed disabled:opacity-50"
+            className="rounded-2xl bg-gradient-to-r from-brand.primary to-brand.accent px-4 py-3 text-base font-semibold text-white shadow-[0_18px_40px_-24px_rgba(20,68,108,0.95)] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {loading ? "Creando cuenta..." : "Crear usuario"}
           </button>

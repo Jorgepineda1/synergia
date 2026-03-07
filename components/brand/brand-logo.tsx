@@ -8,8 +8,8 @@ export function BrandLogo({
   if (compact) {
     return (
       <Image
-        src="/brand/icon_mark.svg"
-        alt="Onboarding Manager"
+        src="/brand/light/logo-icon-64.png"
+        alt="Sinergia Financiera"
         width={34}
         height={34}
         priority
@@ -19,10 +19,10 @@ export function BrandLogo({
 
   return (
     <Image
-      src="/brand/logo.svg"
-      alt="Onboarding Manager"
-      width={100}
-      height={100}
+      src="/brand/light/logo-full-w384.png"
+      alt="Sinergia Financiera"
+      width={192}
+      height={186}
       priority
     />
   );

@@ -96,12 +96,12 @@ export function DataTable<T>({
             ) : null}
             <div className="flex flex-wrap items-end gap-3">{renderedFilters}</div>
           </div>
-          <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-brand.gray">
+          <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-brand-gray">
             <span>{filteredRows.length} resultados</span>
             <button
               type="button"
               onClick={clearFilters}
-              className="rounded-full border border-black/10 px-3 py-1.5 font-semibold text-ink transition hover:bg-white"
+              className="rounded-full border border-brand-primary px-3 py-1.5 font-semibold text-brand-primary transition hover:bg-brand-primary hover:text-white"
             >
               Limpiar filtros
             </button>
@@ -139,7 +139,7 @@ export function DataTable<T>({
                 <tr className="bg-white/75">
                   <td
                     colSpan={columns.length}
-                    className="px-4 py-8 text-center text-sm text-brand.gray"
+                    className="px-4 py-8 text-center text-sm text-brand-gray"
                   >
                     {emptyMessage}
                   </td>
@@ -152,11 +152,11 @@ export function DataTable<T>({
 
       <div className="flex flex-col gap-3 rounded-2xl border border-black/5 bg-white/70 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-2 text-sm">
-          <span className="text-brand.gray">Filas por página</span>
+          <span className="text-brand-gray">Filas por página</span>
           <select
             value={pageSize}
             onChange={(event) => setPageSize(Number(event.target.value))}
-            className="h-10 rounded-xl border border-black/10 bg-white px-3 outline-none focus:border-brand.primary"
+            className="h-10 rounded-xl border border-black/10 bg-white px-3 outline-none focus:border-brand-primary"
           >
             {pageSizeOptions.map((size) => (
               <option key={`page-size-${size}`} value={size}>
@@ -175,7 +175,7 @@ export function DataTable<T>({
           >
             Anterior
           </button>
-          <span className="min-w-[110px] text-center text-brand.gray">
+          <span className="min-w-[110px] text-center text-brand-gray">
             Página {page} de {totalPages}
           </span>
           <button

@@ -57,7 +57,7 @@ export function LoginFormCard({
       <button
         type="submit"
         disabled={loading}
-        className="rounded-2xl bg-gradient-to-r from-brand.primary to-brand.accent px-4 py-3 text-base font-semibold text-white shadow-[0_18px_40px_-24px_rgba(86,162,164,0.95)] transition hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50"
+        className="rounded-2xl bg-gradient-to-r from-brand.primary to-brand.accent px-4 py-3 text-base font-semibold text-white shadow-[0_18px_40px_-24px_rgba(20,68,108,0.95)] transition hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50"
       >
         {loading ? "Ingresando..." : "Ingresar"}
       </button>

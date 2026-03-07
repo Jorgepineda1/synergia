@@ -24,7 +24,7 @@ export function ModuleNav({
     <section className="rounded-[2rem] border border-white/80 bg-white/80 p-5 shadow-[0_25px_80px_-55px_rgba(14,17,22,0.55)] backdrop-blur">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.28em] text-brand.primary">
+          <p className="text-xs font-semibold uppercase tracking-[0.28em] text-brand-primary">
             {title}
           </p>
           <h1 className="mt-2 text-3xl font-semibold tracking-tight text-ink">
@@ -44,12 +44,12 @@ export function ModuleNav({
                 href={item.href}
                 className={`rounded-2xl border px-4 py-3 text-sm transition ${
                   isActive
-                    ? "border-brand.primary/30 bg-brand.primary text-white shadow-[0_18px_40px_-28px_rgba(86,162,164,0.95)]"
-                    : "border-black/5 bg-sand/60 text-ink hover:border-brand.primary/20 hover:bg-brand.primary/5"
+                    ? "border-brand-primary/30 bg-brand-primary text-white shadow-[0_18px_40px_-28px_rgba(20,68,108,0.95)]"
+                    : "border-black/5 bg-sand/60 text-ink hover:border-brand-primary/20 hover:bg-brand-primary/5"
                 }`}
               >
                 <p className="font-semibold">{item.label}</p>
-                <p className={`mt-1 text-xs ${isActive ? "text-white/80" : "text-brand.gray"}`}>
+                <p className={`mt-1 text-xs ${isActive ? "text-white/85" : "text-brand-gray"}`}>
                   {item.description}
                 </p>
               </Link>

@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
@@ -85,16 +86,25 @@ export function TopNav({
     <header className="sticky top-0 z-20 border-b border-white/70 bg-white/80 shadow-[0_20px_70px_-45px_rgba(14,17,22,0.6)] backdrop-blur">
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 px-4 py-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between gap-4">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.28em] text-brand.primary">
-              LabSoft
-            </p>
-            <p className="mt-1 text-sm text-brand.gray">
-              Plataforma de onboarding y gestión administrativa
-            </p>
+          <div className="flex items-center gap-3">
+            <Image
+              src="/brand/light/logo-icon-64.png"
+              alt="Sinergia Financiera"
+              width={40}
+              height={40}
+              priority
+            />
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.28em] text-brand-primary">
+                Sinergia Financiera
+              </p>
+              <p className="mt-1 text-sm text-brand-gray">
+                LabSoft · Plataforma de onboarding administrativo
+              </p>
+            </div>
           </div>
           {currentUser ? (
-            <div className="rounded-full border border-brand.primary/15 bg-brand.primary/5 px-3 py-1.5 text-sm font-semibold text-brand.primary">
+            <div className="rounded-full border border-brand-primary/15 bg-brand-primary/5 px-3 py-1.5 text-sm font-semibold text-brand-primary">
               {currentUser.username}
             </div>
           ) : null}
@@ -115,8 +125,8 @@ export function TopNav({
                     onClick={() => setOpenMenu((previous) => (previous === menu.id ? null : menu.id))}
                     className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
                       active || isOpen
-                        ? "bg-brand.primary text-white shadow-sm"
-                        : "border border-black/10 bg-white text-ink hover:border-brand.primary/25 hover:text-brand.primary"
+                        ? "bg-brand-primary text-white shadow-sm"
+                        : "border border-black/10 bg-white text-ink hover:border-brand-primary/25 hover:text-brand-primary"
                     }`}
                   >
                     {menu.label}
@@ -133,12 +143,12 @@ export function TopNav({
                               onClick={() => setOpenMenu(null)}
                               className={`rounded-2xl border px-4 py-3 transition ${
                                 pathname === item.href
-                                  ? "border-brand.primary/25 bg-brand.primary/5"
-                                  : "border-black/5 hover:border-brand.primary/20 hover:bg-sand/70"
+                                  ? "border-brand-primary/25 bg-brand-primary/5"
+                                  : "border-black/5 hover:border-brand-primary/20 hover:bg-sand/70"
                               }`}
                             >
                               <p className="font-semibold text-ink">{item.label}</p>
-                              <p className="mt-1 text-xs text-brand.gray">{item.description}</p>
+                              <p className="mt-1 text-xs text-brand-gray">{item.description}</p>
                             </Link>
                           ) : (
                             <button
@@ -149,25 +159,25 @@ export function TopNav({
                                 setOpenMenu(null);
                               }}
                               disabled={item.disabled}
-                              className="rounded-2xl border border-black/5 px-4 py-3 text-left transition hover:border-brand.primary/20 hover:bg-sand/70 disabled:opacity-50"
+                              className="rounded-2xl border border-black/5 px-4 py-3 text-left transition hover:border-brand-primary/20 hover:bg-sand/70 disabled:opacity-50"
                             >
                               <p className="font-semibold text-ink">{item.label}</p>
-                              <p className="mt-1 text-xs text-brand.gray">{item.description}</p>
+                              <p className="mt-1 text-xs text-brand-gray">{item.description}</p>
                             </button>
                           )
                         )}
                       </div>
 
                       <div className="mt-3 rounded-2xl border border-black/5 bg-sand/70 p-4">
-                        <p className="text-xs font-semibold uppercase tracking-[0.22em] text-brand.gray">
+                        <p className="text-xs font-semibold uppercase tracking-[0.22em] text-brand-gray">
                           Perfil
                         </p>
                         <p className="mt-2 text-sm font-semibold text-ink">
                           {currentUser.full_name ?? currentUser.username}
                         </p>
-                        <p className="mt-1 text-sm text-brand.gray">{currentUser.email}</p>
+                        <p className="mt-1 text-sm text-brand-gray">{currentUser.email}</p>
                         <div className="mt-3 flex items-center justify-between gap-3">
-                          <span className="rounded-full border border-brand.primary/15 bg-white px-3 py-1 text-xs font-semibold text-brand.primary">
+                          <span className="rounded-full border border-brand-primary/15 bg-white px-3 py-1 text-xs font-semibold text-brand-primary">
                             {currentUser.role?.name ?? "Sin rol"}
                           </span>
                           {onLogout ? (
