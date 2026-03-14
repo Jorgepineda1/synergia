@@ -4,7 +4,9 @@ from fastapi_pagination.ext.sqlalchemy import paginate
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from src.models.permiso import Permiso
 from src.models.role import Role
+from src.models.user import User
 from src.schemas.role import RoleUpdate
 
 
@@ -60,6 +62,20 @@ def update_role(db: Session, role_id: int, payload: RoleUpdate) -> Role:
     if payload.state is not None:
         role.state = payload.state
 
+    if payload.permission_ids is not None:
+        permission_ids = list(dict.fromkeys(payload.permission_ids))
+        permisos = []
+        if permission_ids:
+            permisos = list(db.scalars(select(Permiso).where(Permiso.id.in_(permission_ids))))
+            found_permission_ids = {permiso.id for permiso in permisos}
+            missing_permission_ids = [permission_id for permission_id in permission_ids if permission_id not in found_permission_ids]
+            if missing_permission_ids:
+                raise HTTPException(
+                    status_code=404,
+                    detail=f"Permisos no encontrados: {', '.join(map(str, missing_permission_ids))}",
+                )
+        role.permisos = permisos
+
     db.commit()
     db.refresh(role)
     return role
@@ -71,4 +87,16 @@ def delete_role(db: Session, role_id: int) -> None:
         raise HTTPException(status_code=404, detail="Rol no encontrado")
 
     role.state = False
+    db.commit()
+    
+def assign_role_to_user(db: Session, role_id: int, user_id: int) -> None:
+    role = db.get(Role, role_id)
+    if role is None:
+        raise HTTPException(status_code=404, detail="Rol no encontrado")
+    
+    user = db.get(User, user_id)
+    if user is None:
+        raise HTTPException(status_code=404, detail="Usuario no encontrado")
+    
+    user.role_id = role_id
     db.commit()

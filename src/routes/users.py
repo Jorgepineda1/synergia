@@ -117,8 +117,8 @@ def update_user(
     if current_user.id == user_id and payload.is_active is False:
         raise HTTPException(status_code=400, detail="El usuario no puede desactivarse a si mismo")
 
-    if role_name != "ROOT" and any(value is not None for value in (payload.role_id, payload.cargo_id, payload.state)):
-        raise HTTPException(status_code=403, detail="Solo ROOT puede cambiar rol, cargo o estado del usuario")
+    if role_name != "ROOT" and any(value is not None for value in (payload.role_id, payload.cargo_id)):
+        raise HTTPException(status_code=403, detail="Solo ROOT puede cambiar rol o cargo del usuario")
 
     return update_user_service(db, user_id=user_id, user_payload=payload)
 
