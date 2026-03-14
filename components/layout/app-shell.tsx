@@ -38,6 +38,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <main className="flex-1 text-ink">
       <TopNav
+        canViewAdmin={session.canViewAdmin}
         currentUser={session.currentUser}
         pathname={pathname}
         loading={session.loading}

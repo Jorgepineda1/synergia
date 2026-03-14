@@ -8,6 +8,7 @@ import { TopNavMenuPopover } from "@/components/layout/top-nav/menu-popover";
 import type { TopNavProps } from "@/components/layout/top-nav/types";
 
 export function TopNav({
+  canViewAdmin,
   currentUser,
   pathname,
   loading,
@@ -19,11 +20,12 @@ export function TopNav({
   const menus = useMemo(
     () =>
       buildTopNavMenus({
+        canViewAdmin: Boolean(canViewAdmin),
         hasUser: Boolean(currentUser),
         loading,
         onRefresh
       }),
-    [currentUser, loading, onRefresh]
+    [canViewAdmin, currentUser, loading, onRefresh]
   );
 
   return (

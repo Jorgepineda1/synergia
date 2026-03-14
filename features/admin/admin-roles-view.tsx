@@ -45,7 +45,7 @@ const roleColumns: DataTableColumn<Role>[] = [
     cell: (role) => (
       <Link
         href={`/admin/roles/${role.id}`}
-        className="inline-flex rounded-xl border border-brand.primary/20 px-3 py-2 text-sm font-semibold text-brand.primary transition hover:bg-brand.primary/5"
+        className="inline-flex rounded-xl border border-brand-primary/20 px-3 py-2 text-sm font-semibold text-brand-primary transition hover:bg-brand-primary/5"
       >
         Ver detalle
       </Link>
@@ -55,7 +55,7 @@ const roleColumns: DataTableColumn<Role>[] = [
 
 export function AdminRolesView() {
   const {
-    canManage,
+    canManageRoles,
     handleCreateRole,
     loading,
     roleForm,
@@ -78,23 +78,23 @@ export function AdminRolesView() {
         emptyMessage="No hay roles para los filtros seleccionados."
       />
 
-      {canManage ? (
+      {canManageRoles ? (
         <form
           onSubmit={handleCreateRole}
-          className="mt-6 grid gap-3 rounded-2xl border border-brand.primary/10 bg-brand.primary/[0.03] p-4"
+          className="mt-6 grid gap-3 rounded-2xl border border-brand-primary/10 bg-brand-primary/[0.03] p-4"
         >
           <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-            <h3 className="text-sm font-semibold uppercase tracking-[0.16em] text-brand.gray">
+            <h3 className="text-sm font-semibold uppercase tracking-[0.16em] text-brand-gray">
               Agregar rol
             </h3>
-            <p className="text-xs text-brand.gray">
+            <p className="text-xs text-brand-gray">
               El nuevo rol se agrega al final de la tabla y queda listo para permisos.
             </p>
           </div>
           <div className="grid gap-3 md:grid-cols-[0.9fr_1.1fr]">
             <input
               placeholder="Nombre del rol"
-              className="rounded-xl border border-black/10 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-brand.primary"
+              className="rounded-xl border border-black/10 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-brand-primary"
               value={roleForm.name}
               onChange={(event) =>
                 setRoleForm((previous) => ({
@@ -106,7 +106,7 @@ export function AdminRolesView() {
             />
             <input
               placeholder="Descripcion breve"
-              className="rounded-xl border border-black/10 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-brand.primary"
+              className="rounded-xl border border-black/10 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-brand-primary"
               value={roleForm.description}
               onChange={(event) =>
                 setRoleForm((previous) => ({
@@ -120,7 +120,7 @@ export function AdminRolesView() {
             <button
               type="submit"
               disabled={loading}
-              className="rounded-xl bg-gradient-to-r from-brand.primary to-brand.accent px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
+              className="rounded-xl bg-gradient-to-r from-brand-primary to-brand-accent px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
             >
               Agregar rol
             </button>

@@ -1,4 +1,5 @@
 import { apiFetch, buildBasicHeader } from "@/lib/http";
+import { listCurrentPermissions } from "@/lib/services/permissions";
 import type { LoginRequest, LoginResponse } from "@/lib/types/auth";
 import {
   normalizeUserPublic,
@@ -23,6 +24,18 @@ export async function login(payload: LoginRequest) {
 
 export async function getMe(authHeader: string) {
   return apiFetch<UserSession>("/api/users/me", undefined, authHeader);
+}
+
+export async function getSessionSnapshot(authHeader: string) {
+  const [me, permissions] = await Promise.all([
+    getMe(authHeader),
+    listCurrentPermissions(authHeader)
+  ]);
+
+  return {
+    me,
+    permissions: permissions.items
+  };
 }
 
 export async function getPublicMe(authHeader: string) {

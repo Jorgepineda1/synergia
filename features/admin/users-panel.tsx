@@ -18,7 +18,7 @@ const userColumns: DataTableColumn<UserRead>[] = [
     cell: (user) => (
       <div>
         <p className="font-semibold text-ink">{user.username}</p>
-        <p className="text-xs text-brand.gray">{user.full_name ?? "Sin nombre"}</p>
+        <p className="text-xs text-brand-gray">{user.full_name ?? "Sin nombre"}</p>
       </div>
     )
   },
@@ -31,7 +31,7 @@ const userColumns: DataTableColumn<UserRead>[] = [
     id: "rol",
     header: "Rol",
     cell: (user) => (
-      <span className="rounded-full bg-brand.primary/10 px-2.5 py-1 text-xs font-semibold text-brand.primary">
+      <span className="rounded-full bg-brand-primary/10 px-2.5 py-1 text-xs font-semibold text-brand-primary">
         {user.role?.name ?? "Sin rol"}
       </span>
     )
@@ -40,7 +40,7 @@ const userColumns: DataTableColumn<UserRead>[] = [
     id: "estructura",
     header: "Estructura",
     cell: (user) => (
-      <div className="text-sm text-brand.gray">
+      <div className="text-sm text-brand-gray">
         <p>{user.cargo?.area.gerencia.name ?? "Sin gerencia"}</p>
         <p>{user.cargo?.area.name ?? "Sin área"}</p>
         <p className="font-medium text-ink">{user.cargo?.name ?? "Sin cargo"}</p>
@@ -69,7 +69,7 @@ export function UsersPanel({
   roles,
   gerencias,
   availableCargos,
-  isRoot,
+  canManageUsers,
   loading,
   userForm,
   setUserForm,
@@ -81,7 +81,7 @@ export function UsersPanel({
   roles: Role[];
   gerencias: Gerencia[];
   availableCargos: Cargo[];
-  isRoot: boolean;
+  canManageUsers: boolean;
   loading: boolean;
   userForm: {
     username: string;
@@ -121,16 +121,16 @@ export function UsersPanel({
         emptyMessage="No hay usuarios para los filtros seleccionados."
       />
 
-      {isRoot ? (
+      {canManageUsers ? (
         <form
           onSubmit={onCreateUser}
-          className="mt-6 grid gap-3 rounded-2xl border border-brand.primary/10 bg-brand.primary/[0.03] p-4"
+          className="mt-6 grid gap-3 rounded-2xl border border-brand-primary/10 bg-brand-primary/[0.03] p-4"
         >
           <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-            <h3 className="text-sm font-semibold uppercase tracking-[0.16em] text-brand.gray">
+            <h3 className="text-sm font-semibold uppercase tracking-[0.16em] text-brand-gray">
               Crear usuario
             </h3>
-            <p className="text-xs text-brand.gray">
+            <p className="text-xs text-brand-gray">
               Cada usuario solo puede tener un rol y un cargo.
             </p>
           </div>
@@ -176,7 +176,7 @@ export function UsersPanel({
             <label className="grid gap-1 text-sm">
               <span className="font-medium text-black/70">Rol asignado</span>
               <select
-                className="h-[42px] rounded-xl border border-black/10 bg-white px-3 text-sm outline-none focus:border-brand.primary"
+                className="h-[42px] rounded-xl border border-black/10 bg-white px-3 text-sm outline-none focus:border-brand-primary"
                 value={userForm.roleId ?? ""}
                 onChange={(event) => onSelectRole(Number(event.target.value))}
                 required
@@ -195,7 +195,7 @@ export function UsersPanel({
             <label className="grid gap-1 text-sm">
               <span className="font-medium text-black/70">Gerencia</span>
               <select
-                className="h-[42px] rounded-xl border border-black/10 bg-white px-3 text-sm outline-none focus:border-brand.primary"
+                className="h-[42px] rounded-xl border border-black/10 bg-white px-3 text-sm outline-none focus:border-brand-primary"
                 value={userForm.gerenciaName}
                 onChange={(event) => onSelectGerencia(event.target.value)}
                 required
@@ -214,7 +214,7 @@ export function UsersPanel({
             <label className="grid gap-1 text-sm">
               <span className="font-medium text-black/70">Cargo</span>
               <select
-                className="h-[42px] rounded-xl border border-black/10 bg-white px-3 text-sm outline-none focus:border-brand.primary"
+                className="h-[42px] rounded-xl border border-black/10 bg-white px-3 text-sm outline-none focus:border-brand-primary"
                 value={userForm.cargoId}
                 onChange={(event) =>
                   setUserForm((previous) => ({
@@ -257,7 +257,7 @@ export function UsersPanel({
             <button
               type="submit"
               disabled={loading}
-              className="rounded-xl bg-gradient-to-r from-brand.primary to-brand.accent px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
+              className="rounded-xl bg-gradient-to-r from-brand-primary to-brand-accent px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
             >
               Crear usuario
             </button>

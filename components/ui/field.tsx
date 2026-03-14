@@ -22,7 +22,7 @@ export function Field({
         minLength={minLength}
         required={required}
         onChange={(event) => onChange(event.target.value)}
-        className="rounded-xl border border-black/10 bg-white px-3 py-2.5 outline-none transition focus:border-brand.primary"
+        className="rounded-xl border border-black/10 bg-white px-3 py-2.5 outline-none transition focus:border-brand-primary"
       />
     </label>
   );

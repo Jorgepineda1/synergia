@@ -36,8 +36,8 @@ export function AdminModuleShell({
 
   if (session.booting || !dataReady || !session.currentUser) {
     return (
-      <section className="rounded-3xl border border-brand.primary/15 bg-white/90 p-8 shadow-[0_20px_80px_-40px_rgba(20,68,108,0.55)] backdrop-blur">
-        <p className="text-xs font-semibold uppercase tracking-[0.25em] text-brand.primary">
+      <section className="rounded-3xl border border-brand-primary/15 bg-white/90 p-8 shadow-[0_20px_80px_-40px_rgba(20,68,108,0.55)] backdrop-blur">
+        <p className="text-xs font-semibold uppercase tracking-[0.25em] text-brand-primary">
           Modulo administrativo
         </p>
         <h1 className="mt-3 text-3xl font-semibold tracking-tight">
@@ -56,7 +56,7 @@ export function AdminModuleShell({
           items={adminNavItems}
         />
         <Panel title="Acceso restringido">
-          <p className="text-sm text-brand.gray">
+          <p className="text-sm text-brand-gray">
             Tu usuario no tiene permisos para consultar este modulo administrativo.
           </p>
         </Panel>

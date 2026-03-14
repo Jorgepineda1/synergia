@@ -26,7 +26,7 @@ export default function RootLayout({
           <AuthSessionProvider>
             <AppShell>{children}</AppShell>
           </AuthSessionProvider>
-          <footer className="border-t border-black/5 bg-white/60 px-6 py-6 text-center text-sm text-brand.gray backdrop-blur">
+          <footer className="border-t border-black/5 bg-white/60 px-6 py-6 text-center text-sm text-brand-gray backdrop-blur">
             <p className="font-semibold text-ink">Sinergia Financiera · LabSoft</p>
             <p className="mt-1 text-xs uppercase tracking-[0.24em]">
               Juntos hacemos crecer tu futuro

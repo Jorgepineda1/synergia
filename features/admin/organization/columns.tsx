@@ -24,7 +24,7 @@ function renderActionCell({
   onClick: () => void;
 }) {
   if (!canManage) {
-    return <span className="text-xs text-brand.gray">Solo lectura</span>;
+    return <span className="text-xs text-brand-gray">Solo lectura</span>;
   }
 
   return (

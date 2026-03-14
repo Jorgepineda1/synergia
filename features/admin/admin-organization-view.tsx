@@ -34,7 +34,7 @@ export function AdminOrganizationView() {
   const {
     areas,
     cargos,
-    canManage,
+    canManageOrganization,
     createArea,
     createCargo,
     createGerencia,
@@ -60,28 +60,28 @@ export function AdminOrganizationView() {
   const gerenciaColumns = useMemo(
     () =>
       createGerenciaColumns({
-        canManage,
+        canManage: canManageOrganization,
         onDeactivate: deactivateGerencia
       }),
-    [canManage, deactivateGerencia]
+    [canManageOrganization, deactivateGerencia]
   );
 
   const areaColumns = useMemo(
     () =>
       createAreaColumns({
-        canManage,
+        canManage: canManageOrganization,
         onDeactivate: deactivateArea
       }),
-    [canManage, deactivateArea]
+    [canManageOrganization, deactivateArea]
   );
 
   const cargoColumns = useMemo(
     () =>
       createCargoColumns({
-        canManage,
+        canManage: canManageOrganization,
         onDeactivate: deactivateCargo
       }),
-    [canManage, deactivateCargo]
+    [canManageOrganization, deactivateCargo]
   );
 
   return (
@@ -107,7 +107,7 @@ export function AdminOrganizationView() {
             emptyMessage="No hay gerencias para los filtros seleccionados."
           />
 
-          {canManage ? (
+          {canManageOrganization ? (
             <GerenciaForm
               form={gerenciaForm}
               setForm={setGerenciaForm}
@@ -132,7 +132,7 @@ export function AdminOrganizationView() {
             emptyMessage="No hay areas para los filtros seleccionados."
           />
 
-          {canManage ? (
+          {canManageOrganization ? (
             <AreaForm
               form={areaForm}
               gerencias={gerencias}
@@ -161,7 +161,7 @@ export function AdminOrganizationView() {
             emptyMessage="No hay cargos para los filtros seleccionados."
           />
 
-          {canManage ? (
+          {canManageOrganization ? (
             <CargoForm
               form={cargoForm}
               areas={areas}
