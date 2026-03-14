@@ -1,0 +1,27 @@
+import type { UserSession } from "@/lib/types/user";
+
+export type TopNavProps = {
+  currentUser: UserSession | null;
+  pathname?: string;
+  loading?: boolean;
+  onRefresh?: () => void;
+  onLogout?: () => void;
+};
+
+export type MenuItem = {
+  href?: string;
+  label: string;
+  description: string;
+  action?: () => void;
+  disabled?: boolean;
+};
+
+export type NavMenu = {
+  id: string;
+  label: string;
+  items: MenuItem[];
+};
+
+export function isLinkItem(item: MenuItem): item is MenuItem & { href: string } {
+  return typeof item.href === "string";
+}
