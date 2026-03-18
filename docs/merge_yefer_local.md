@@ -1,4 +1,6 @@
-# Merge con `origin/Yefer-local`
+# Integración de `origin/Yefer-local`
+
+`origin/Yefer-local` no comparte historial con esta rama. No se debe usar `git merge origin/Yefer-local` porque Git lo interpreta como historias no relacionadas.
 
 ## Qué conservar
 
@@ -9,10 +11,11 @@
 - Conservar en roles la administración de permisos por `permission_ids`.
 - Conservar en usuarios la regla de que solo `ROOT` puede cambiar `role_id`, `cargo_id` y `state`.
 
-## Qué aceptar de `origin/Yefer-local`
+## Qué se portó manualmente de `origin/Yefer-local`
 
-- La migración `f762bf4c0432_create_solicitudes_tables.py`
 - Los modelos nuevos relacionados con solicitudes y activos
+- La estructura de tablas de solicitudes, pero reencadenada sobre la rama actual en:
+  - `migrations/versions/9d2a4c6e1b3f_add_solicitudes_tables.py`
 
 ## Qué no aceptar tal cual
 
@@ -35,25 +38,24 @@
 
 - Mantener `permission_ids: list[int] | None`.
 
-### `migrations/versions/`
-
-Después del merge tendrás dos heads:
-
-- `4b7f8e9a1c2d_add_supabase_auth_link_and_rls.py`
-- `f762bf4c0432_create_solicitudes_tables.py`
-
-Debes crear una merge revision de Alembic.
-
 ## Pasos recomendados
 
-1. Trae la otra rama:
+1. No hagas `git merge origin/Yefer-local`.
+
+2. Si quieres revisar el commit original, úsalo solo como referencia:
 
 ```bash
 git fetch origin
-git merge origin/Yefer-local
+git show origin/Yefer-local
 ```
 
-2. Resuelve conflictos con estas decisiones:
+3. Si más adelante quieres copiar algo adicional desde ese commit suelto, trae archivos puntuales, no el historial:
+
+```bash
+git checkout origin/Yefer-local -- <ruta_del_archivo>
+```
+
+4. La parte útil de solicitudes ya quedó integrada en esta rama. Conserva estas decisiones:
 
 ```text
 roles.py: dejar sin assign_role_to_user
@@ -61,14 +63,6 @@ role_service.py: dejar permission_ids, quitar assign_role_to_user
 role.py schema: dejar permission_ids
 users.py: dejar validación ROOT sobre role/cargo/state
 ```
-
-3. Crea merge revision de Alembic:
-
-```bash
-alembic merge -m "merge rls and solicitudes heads" 4b7f8e9a1c2d f762bf4c0432
-```
-
-4. Revisa que la nueva merge revision solo una ramas y no ejecute SQL extra.
 
 5. Aplica migraciones en una base de prueba:
 
@@ -89,12 +83,10 @@ alembic upgrade head
 - Un usuario normal puede editar su perfil, pero no `role_id`, `cargo_id`, `state`, `is_active`
 - Lectura de permisos actuales sigue funcionando
 
-## Ajustes sugeridos tras el merge
+## Ajustes sugeridos después de estabilizar
 
 - Renombrar modelos nuevos a nombres de archivo consistentes en minúscula:
-  - `Activo.py` -> `activo.py`
-  - `ActivoSolicitud.py` -> `activo_solicitud.py`
-  - `HistoriaSolicitud.py` -> `historia_solicitud.py`
-- Renombrar clase `solicitud` a `Solicitud`
+  - ya quedaron creados como `activo.py`, `activo_solicitud.py`, `historia_solicitud.py`
+- Ya quedó renombrada la clase `Solicitud`
 - Completar relaciones ORM y agregar schemas/routes/services para solicitudes
 - Definir RLS para las nuevas tablas cuando cierres la lógica de negocio de solicitudes
