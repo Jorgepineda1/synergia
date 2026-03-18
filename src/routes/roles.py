@@ -12,7 +12,6 @@ from src.services.role_service import list_roles as list_roles_service
 from src.services.role_service import get_role_by_id as get_role_by_id_service
 from src.services.role_service import update_role as update_role_service
 from src.services.role_service import delete_role as delete_role_service
-from src.services.role_service import assign_role_to_user as assign_role_to_user_service
 from src.settings.database import get_db
 
 
@@ -71,12 +70,3 @@ def delete_role(
     _: Annotated[User, Depends(require_roles("ROOT"))],
 ) -> None:
     return delete_role_service(db, role_id)  
-  
-@router.post("/assign/{role_id}/users/{user_id}", status_code=204)
-def assign_role_to_user(
-    role_id: int,
-    user_id: int,
-    db: Annotated[Session, Depends(get_db)],
-    _: Annotated[User, Depends(require_roles("ROOT"))],
-) -> None:
-    return assign_role_to_user_service(db, role_id, user_id)

@@ -6,7 +6,6 @@ from sqlalchemy.orm import Session
 
 from src.models.permiso import Permiso
 from src.models.role import Role
-from src.models.user import User
 from src.schemas.role import RoleUpdate
 
 
@@ -87,16 +86,4 @@ def delete_role(db: Session, role_id: int) -> None:
         raise HTTPException(status_code=404, detail="Rol no encontrado")
 
     role.state = False
-    db.commit()
-    
-def assign_role_to_user(db: Session, role_id: int, user_id: int) -> None:
-    role = db.get(Role, role_id)
-    if role is None:
-        raise HTTPException(status_code=404, detail="Rol no encontrado")
-    
-    user = db.get(User, user_id)
-    if user is None:
-        raise HTTPException(status_code=404, detail="Usuario no encontrado")
-    
-    user.role_id = role_id
     db.commit()
