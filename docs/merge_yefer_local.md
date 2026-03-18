@@ -14,7 +14,8 @@
 ## Qué se portó manualmente de `origin/Yefer-local`
 
 - Los modelos nuevos relacionados con solicitudes y activos
-- La estructura de tablas de solicitudes, pero reencadenada sobre la rama actual en:
+- La migración original `f762bf4c0432_create_solicitudes_tables.py`
+- Una merge revision para unir las dos ramas de Alembic:
   - `migrations/versions/9d2a4c6e1b3f_add_solicitudes_tables.py`
 
 ## Qué no aceptar tal cual
@@ -69,6 +70,8 @@ users.py: dejar validación ROOT sobre role/cargo/state
 ```bash
 alembic upgrade head
 ```
+
+Si tu base estaba atascada con `Can't locate revision identified by 'f762bf4c0432'`, este cambio justamente lo corrige.
 
 6. Si usarás frontend directo con Supabase, verifica:
 

@@ -26,6 +26,15 @@ target_metadata = Base.metadata
 
 config.set_main_option("sqlalchemy.url", settings.database_url.replace("%", "%%"))
 
+
+def include_object(object_, name, type_, reflected, compare_to):
+    # `users.auth_user_id -> auth.users(id)` is an external-schema foreign key
+    # managed manually in SQL migrations because `auth.users` is owned by Supabase,
+    # not by this SQLAlchemy metadata.
+    if type_ == "foreign_key_constraint" and name == "fk_users_auth_user":
+        return False
+    return True
+
 # other values from the config, defined by the needs of env.py,
 # can be acquired:
 # my_important_option = config.get_main_option("my_important_option")
@@ -52,6 +61,7 @@ def run_migrations_offline() -> None:
         dialect_opts={"paramstyle": "named"},
         compare_type=True,
         compare_server_default=True,
+        include_object=include_object,
     )
 
     with context.begin_transaction():
@@ -77,6 +87,7 @@ def run_migrations_online() -> None:
             target_metadata=target_metadata,
             compare_type=True,
             compare_server_default=True,
+            include_object=include_object,
         )
 
         with context.begin_transaction():

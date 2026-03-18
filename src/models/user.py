@@ -15,9 +15,10 @@ class User(Base):
     __tablename__ = "users"
 
     id: Mapped[int] = mapped_column(primary_key=True, index=True)
+    # Supabase auth lives in the external `auth` schema, so we keep the DB-level
+    # foreign key in Alembic/SQL and avoid declaring it in ORM metadata.
     auth_user_id: Mapped[UUID | None] = mapped_column(
         PGUUID(as_uuid=True),
-        ForeignKey("auth.users.id", ondelete="SET NULL"),
         unique=True,
         index=True,
         nullable=True,
