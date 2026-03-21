@@ -3,7 +3,7 @@ from typing import Annotated
 
 from fastapi import Depends, HTTPException
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.orm import Session, selectinload
 
 from src.models.area import Area
@@ -14,6 +14,23 @@ from src.settings.security import unauthorized_exception, verify_password
 
 
 basic_security = HTTPBasic(auto_error=False)
+
+
+def _apply_db_auth_context(db: Session, user: User) -> None:
+    role_name = user.role.name if user.role else ""
+
+    # Propagate the authenticated app user to the current DB transaction so RLS
+    # and triggers can enforce the same identity/role model as FastAPI Basic Auth.
+    db.execute(
+        text(
+            """
+            SELECT
+                set_config('app.user_id', :user_id, true),
+                set_config('app.role', :role_name, true)
+            """
+        ),
+        {"user_id": str(user.id), "role_name": role_name},
+    )
 
 
 def get_current_user(
@@ -38,6 +55,7 @@ def get_current_user(
         raise HTTPException(status_code=403, detail="Usuario eliminado")
     if not user.is_active:
         raise HTTPException(status_code=403, detail="Usuario inactivo")
+    _apply_db_auth_context(db, user)
     return user
 
 

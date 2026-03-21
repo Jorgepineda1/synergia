@@ -1,4 +1,4 @@
-from contextlib import asynccontextmanager
+
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -13,24 +13,13 @@ from src.routes.permisos import router as permisos_router
 from src.routes.roles import router as roles_router
 from src.routes.users import router as users_router
 from src.settings.config import settings
-from src.settings.database import SessionLocal
-from src.settings.init_data import seed_initial_data
 
 
-@asynccontextmanager
-async def lifespan(_: FastAPI):
-    db = SessionLocal()
-    try:
-        seed_initial_data(db)
-    finally:
-        db.close()
-    yield
 
 
 app = FastAPI(
     title=settings.app_name,
-    version="0.1.0",
-    lifespan=lifespan,
+    version="0.1.0"
 )
 
 allowed_origins = [
