@@ -1,5 +1,5 @@
-import { AdminProfileView } from "@/features/admin/admin-profile-view";
+import { redirect } from "next/navigation";
 
 export default function ProfilePage() {
-  return <AdminProfileView />;
+  redirect("/profile");
 }

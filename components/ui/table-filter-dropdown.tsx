@@ -17,11 +17,11 @@ export function TableFilterDropdown({
 }) {
   return (
     <label className="grid min-w-[180px] gap-1 text-sm">
-      <span className="px-1 font-medium text-brand.gray">{label}</span>
+      <span className="px-1 font-medium text-brand-gray">{label}</span>
       <select
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="h-[46px] rounded-2xl border border-black/10 bg-white px-3 text-sm outline-none transition focus:border-brand.primary"
+        className="h-[46px] rounded-2xl border border-black/10 bg-white px-3 text-sm outline-none transition focus:border-brand-primary"
       >
         <option value="all">{placeholder ?? `Todos los ${label.toLowerCase()}`}</option>
         {options.map((option) => (

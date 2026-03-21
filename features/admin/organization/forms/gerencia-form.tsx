@@ -17,7 +17,7 @@ export function GerenciaForm({
         event.preventDefault();
         onSubmit();
       }}
-      className="mt-6 grid gap-3 rounded-2xl border border-brand.primary/10 bg-brand.primary/[0.03] p-4 md:grid-cols-[0.8fr_1.2fr_auto]"
+      className="mt-6 grid gap-3 rounded-2xl border border-brand-primary/10 bg-brand-primary/[0.03] p-4 md:grid-cols-[0.8fr_1.2fr_auto]"
     >
       <input
         value={form.name}
@@ -28,7 +28,7 @@ export function GerenciaForm({
           }))
         }
         placeholder="Nombre de la gerencia"
-        className="rounded-xl border border-black/10 bg-white px-3 py-2.5 text-sm outline-none focus:border-brand.primary"
+        className="rounded-xl border border-black/10 bg-white px-3 py-2.5 text-sm outline-none focus:border-brand-primary"
         required
       />
       <input
@@ -40,11 +40,11 @@ export function GerenciaForm({
           }))
         }
         placeholder="Descripcion"
-        className="rounded-xl border border-black/10 bg-white px-3 py-2.5 text-sm outline-none focus:border-brand.primary"
+        className="rounded-xl border border-black/10 bg-white px-3 py-2.5 text-sm outline-none focus:border-brand-primary"
       />
       <button
         type="submit"
-        className="rounded-xl bg-gradient-to-r from-brand.primary to-brand.accent px-4 py-2 text-sm font-semibold text-white"
+        className="rounded-xl bg-gradient-to-r from-brand-primary to-brand-accent px-4 py-2 text-sm font-semibold text-white"
       >
         Agregar
       </button>

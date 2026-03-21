@@ -9,6 +9,7 @@ export function AdminUsersView() {
     cargos,
     gerencias,
     handleCreateUser,
+    handleUpdateUser,
     loading,
     roles,
     selectRole,
@@ -16,7 +17,7 @@ export function AdminUsersView() {
     setUserForm,
     userForm,
     users,
-    isRoot
+    canManageUsers
   } = useAdminModuleContext();
 
   return (
@@ -25,11 +26,12 @@ export function AdminUsersView() {
       roles={roles}
       gerencias={gerencias}
       availableCargos={availableUserFormCargos}
-      isRoot={isRoot}
+      canManageUsers={canManageUsers}
       loading={loading}
       userForm={userForm}
       setUserForm={setUserForm}
       onCreateUser={handleCreateUser}
+      onUpdateUser={handleUpdateUser}
       onSelectRole={selectRole}
       onSelectGerencia={selectUserFormGerencia}
     />

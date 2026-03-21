@@ -101,7 +101,7 @@ export function DataTable<T>({
             <button
               type="button"
               onClick={clearFilters}
-              className="rounded-full border border-brand-primary px-3 py-1.5 font-semibold text-brand-primary transition hover:bg-brand-primary hover:text-white"
+              className="rounded-full border border-brand-primary/25 bg-white px-3 py-1.5 font-semibold text-brand-primary transition hover:border-brand-primary/35 hover:bg-brand-primary/6"
             >
               Limpiar filtros
             </button>
@@ -115,7 +115,10 @@ export function DataTable<T>({
             <thead className="bg-white">
               <tr className="border-b border-black/10 text-black/60">
                 {columns.map((column) => (
-                  <th key={column.id} className="px-4 py-3 font-medium">
+                  <th
+                    key={column.id}
+                    className={`px-4 py-3 font-medium ${column.className ?? ""}`}
+                  >
                     {column.header}
                   </th>
                 ))}
@@ -171,7 +174,7 @@ export function DataTable<T>({
             type="button"
             onClick={() => setPage(page - 1)}
             disabled={page <= 1}
-            className="rounded-xl border border-black/10 px-3 py-2 font-semibold text-ink disabled:opacity-40"
+            className="rounded-xl border border-black/10 bg-white px-3 py-2 font-semibold text-ink transition hover:border-black/15 hover:bg-black/5 disabled:opacity-40"
           >
             Anterior
           </button>
@@ -182,7 +185,7 @@ export function DataTable<T>({
             type="button"
             onClick={() => setPage(page + 1)}
             disabled={page >= totalPages}
-            className="rounded-xl border border-black/10 px-3 py-2 font-semibold text-ink disabled:opacity-40"
+            className="rounded-xl border border-black/10 bg-white px-3 py-2 font-semibold text-ink transition hover:border-black/15 hover:bg-black/5 disabled:opacity-40"
           >
             Siguiente
           </button>

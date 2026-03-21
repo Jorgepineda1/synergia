@@ -25,8 +25,8 @@ export function OrganizationSectionSelector({
             onClick={() => onChange(section.id)}
             className={`rounded-[1.75rem] border p-5 text-left transition ${
               isActive
-                ? "border-brand.primary/25 bg-brand.primary text-white shadow-[0_18px_40px_-28px_rgba(20,68,108,0.95)]"
-                : "border-white/80 bg-white/80 hover:border-brand.primary/20 hover:bg-brand.primary/5"
+                ? "border-brand-primary/25 bg-brand-primary text-white shadow-[0_18px_40px_-28px_rgba(20,68,108,0.95)]"
+                : "border-white/80 bg-white/80 hover:border-brand-primary/20 hover:bg-brand-primary/5"
             }`}
           >
             <p

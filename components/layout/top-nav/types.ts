@@ -2,6 +2,7 @@ import type { UserSession } from "@/lib/types/user";
 
 export type TopNavProps = {
   currentUser: UserSession | null;
+  canViewAdmin?: boolean;
   pathname?: string;
   loading?: boolean;
   onRefresh?: () => void;

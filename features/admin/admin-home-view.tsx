@@ -17,6 +17,7 @@ export function AdminHomeView() {
         apiBaseUrl={API_BASE_URL}
         isRoot={session.isRoot}
         canViewAdmin={session.canViewAdmin}
+        permissionsCount={session.permissions.length}
       />
     </section>
   );

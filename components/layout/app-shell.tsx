@@ -3,12 +3,13 @@
 import { usePathname, useRouter } from "next/navigation";
 
 import { TopNav } from "@/components/layout/top-nav";
-import { MessageBanner } from "@/components/ui/message-banner";
 import { useAuthSessionContext } from "@/providers/auth-session-provider";
+import { useFeedback } from "@/providers/feedback-provider";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
+  const feedback = useFeedback();
   const session = useAuthSessionContext();
 
   const showShell =
@@ -22,37 +23,46 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     }
   }
 
-  function handleLogout() {
+  async function handleLogout() {
+    const confirmed = await feedback.confirm({
+      variant: "danger",
+      title: "Cerrar sesion",
+      description: "Se cerrara tu sesion actual y volveras a la pantalla de acceso.",
+      confirmLabel: "Cerrar sesion"
+    });
+
+    if (!confirmed) return;
+
     session.logout();
     router.replace("/login");
   }
 
   if (!showShell) {
     return (
-      <main className="flex min-h-screen items-center justify-center px-4 py-8 sm:px-6">
+      <main className="flex min-h-0 flex-1 items-center justify-center overflow-hidden px-4 py-8 sm:px-6">
         {children}
       </main>
     );
   }
 
   return (
-    <main className="flex-1 text-ink">
-      <TopNav
-        currentUser={session.currentUser}
-        pathname={pathname}
-        loading={session.loading}
-        onRefresh={session.currentUser ? handleRefresh : undefined}
-        onLogout={session.currentUser ? handleLogout : undefined}
-      />
-      <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-5 sm:px-6 lg:px-8">
-        {session.error ? (
-          <MessageBanner variant="error" message={session.error} />
-        ) : null}
-        {session.notice ? (
-          <MessageBanner variant="success" message={session.notice} />
-        ) : null}
-
-        {children}
+    <main className="min-h-0 flex-1 overflow-hidden text-ink">
+      <div className="mx-auto flex h-full w-full max-w-[1600px] gap-3 overflow-hidden px-3 py-3 sm:px-5 sm:py-4 lg:gap-6 lg:px-8">
+        <TopNav
+          canViewAdmin={session.canViewAdmin}
+          currentUser={session.currentUser}
+          pathname={pathname}
+          loading={session.loading}
+          onRefresh={session.currentUser ? handleRefresh : undefined}
+          onLogout={session.currentUser ? handleLogout : undefined}
+        />
+        <div className="min-w-0 flex-1 overflow-hidden pt-20 lg:pt-0">
+          <div className="flex h-full flex-col gap-4 overflow-hidden lg:gap-6 lg:py-2">
+            <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden pr-1">
+              {children}
+            </div>
+          </div>
+        </div>
       </div>
     </main>
   );

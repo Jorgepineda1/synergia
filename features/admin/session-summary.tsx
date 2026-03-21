@@ -28,7 +28,7 @@ export function SessionSummary({ currentUser }: { currentUser: UserSession }) {
         <div className="pt-2">
           <p className="mb-2 font-medium text-black/60">Rol</p>
           <div className="flex flex-wrap gap-2">
-            <span className="rounded-full border border-brand.primary/20 bg-brand.primary/5 px-3 py-1 text-xs font-semibold text-brand.primary">
+            <span className="rounded-full border border-brand-primary/20 bg-brand-primary/5 px-3 py-1 text-xs font-semibold text-brand-primary">
               {currentUser.role?.name ?? "Sin rol"}
             </span>
           </div>
@@ -36,7 +36,7 @@ export function SessionSummary({ currentUser }: { currentUser: UserSession }) {
         <div className="pt-2">
           <p className="mb-2 font-medium text-black/60">Cargo</p>
           <div className="flex flex-wrap gap-2">
-            <span className="rounded-full border border-brand.primary/20 bg-brand.primary/5 px-3 py-1 text-xs font-semibold text-brand.primary">
+            <span className="rounded-full border border-brand-primary/20 bg-brand-primary/5 px-3 py-1 text-xs font-semibold text-brand-primary">
               {currentUser.cargo?.name ?? "Sin cargo"}
             </span>
           </div>

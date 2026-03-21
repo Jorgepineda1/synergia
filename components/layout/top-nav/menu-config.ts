@@ -1,10 +1,12 @@
 import type { NavMenu } from "@/components/layout/top-nav/types";
 
 export function buildTopNavMenus({
+  canViewAdmin,
   hasUser,
   loading,
   onRefresh
 }: {
+  canViewAdmin: boolean;
   hasUser: boolean;
   loading?: boolean;
   onRefresh?: () => void;
@@ -12,7 +14,8 @@ export function buildTopNavMenus({
   if (!hasUser) return [];
 
   return [
-    {
+    ...(canViewAdmin
+      ? [{
       id: "admin",
       label: "Administracion",
       items: [
@@ -37,15 +40,16 @@ export function buildTopNavMenus({
           description: "Estructura organizacional"
         }
       ]
-    },
+    }]
+      : []),
     {
       id: "cuenta",
       label: "Cuenta",
       items: [
         {
-          href: "/admin/profile",
-          label: "Perfil",
-          description: "Modificar perfil de usuarios"
+          href: "/profile",
+          label: "Mi perfil",
+          description: "Edita tu informacion personal y credenciales"
         },
         {
           label: "Actualizar sesion",

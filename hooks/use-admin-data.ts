@@ -9,7 +9,8 @@ import {
   listActiveRoles,
   listActiveUsers,
   listRoles,
-  listUsers
+  listUsers,
+  updateUser as updateUserService
 } from "@/lib/services/admin";
 import type { Cargo } from "@/lib/types/cargo";
 import type { Role } from "@/lib/types/role";
@@ -69,6 +70,23 @@ export function useAdminData() {
     return created;
   }, []);
 
+  const updateUser = useCallback(async (
+    authHeader: string,
+    userId: number,
+    payload: {
+      email?: string;
+      full_name?: string;
+    }
+  ) => {
+    const updated = await updateUserService(authHeader, userId, payload);
+    setUsers((prev) =>
+      prev
+        .map((user) => (user.id === userId ? updated : user))
+        .sort((a, b) => a.id - b.id)
+    );
+    return updated;
+  }, []);
+
   const clear = useCallback(() => {
     setRoles([]);
     setCargos([]);
@@ -82,6 +100,7 @@ export function useAdminData() {
     load,
     createRole,
     createUser,
+    updateUser,
     clear
   };
 }

@@ -4,8 +4,7 @@ export function Field({
   onChange,
   type = "text",
   minLength,
-  required = true,
-  disabled = false
+  required = true
 }: {
   label: string;
   value: string;
@@ -13,7 +12,6 @@ export function Field({
   type?: string;
   minLength?: number;
   required?: boolean;
-  disabled?: boolean;
 }) {
   return (
     <label className="grid gap-1.5 text-sm">
@@ -23,9 +21,8 @@ export function Field({
         value={value}
         minLength={minLength}
         required={required}
-        disabled={disabled}
         onChange={(event) => onChange(event.target.value)}
-        className="rounded-xl border border-black/10 bg-white px-3 py-2.5 outline-none transition focus:border-brand.primary disabled:opacity-50 disabled:cursor-not-allowed"
+        className="rounded-xl border border-black/10 bg-white px-3 py-2.5 outline-none transition focus:border-brand-primary"
       />
     </label>
   );

@@ -17,34 +17,50 @@ function renderStateBadge(isActive: boolean, activeLabel: string, inactiveLabel:
 function renderActionCell({
   canManage,
   isActive,
-  onClick
+  onEdit,
+  onToggleState
 }: {
   canManage: boolean;
   isActive: boolean;
-  onClick: () => void;
+  onEdit: () => void;
+  onToggleState: () => void | Promise<void>;
 }) {
   if (!canManage) {
-    return <span className="text-xs text-brand.gray">Solo lectura</span>;
+    return <span className="text-xs text-brand-gray">Solo lectura</span>;
   }
 
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={!isActive}
-      className="rounded-xl border border-danger/20 bg-danger/5 px-3 py-2 text-sm font-semibold text-danger disabled:opacity-50"
-    >
-      Eliminar
-    </button>
+    <div className="flex justify-end gap-2">
+      <button
+        type="button"
+        onClick={onEdit}
+        className="rounded-xl border border-black/10 bg-white px-3 py-2 text-sm font-semibold text-ink transition hover:border-brand-primary/25 hover:bg-brand-primary/6 hover:text-brand-primary"
+      >
+        Editar
+      </button>
+      <button
+        type="button"
+        onClick={() => void onToggleState()}
+        className={`rounded-xl px-3 py-2 text-sm font-semibold transition ${
+          isActive
+            ? "border border-danger/20 bg-white text-danger hover:border-danger/30 hover:bg-danger/6"
+            : "border border-emerald-200 bg-white text-emerald-700 hover:border-emerald-300 hover:bg-emerald-50"
+        }`}
+      >
+        {isActive ? "Desactivar" : "Activar"}
+      </button>
+    </div>
   );
 }
 
 export function createGerenciaColumns({
   canManage,
-  onDeactivate
+  onEdit,
+  onToggleState
 }: {
   canManage: boolean;
-  onDeactivate: (gerenciaId: number) => void;
+  onEdit: (gerenciaId: number) => void;
+  onToggleState: (gerenciaId: number) => void | Promise<void>;
 }): DataTableColumn<Gerencia>[] {
   return [
     {
@@ -64,13 +80,14 @@ export function createGerenciaColumns({
     },
     {
       id: "accion",
-      header: "Accion",
+      header: "Acciones",
       className: "text-right",
       cell: (gerencia) =>
         renderActionCell({
           canManage,
           isActive: gerencia.state,
-          onClick: () => onDeactivate(gerencia.id)
+          onEdit: () => onEdit(gerencia.id),
+          onToggleState: () => onToggleState(gerencia.id)
         })
     }
   ];
@@ -78,10 +95,12 @@ export function createGerenciaColumns({
 
 export function createAreaColumns({
   canManage,
-  onDeactivate
+  onEdit,
+  onToggleState
 }: {
   canManage: boolean;
-  onDeactivate: (areaId: number) => void;
+  onEdit: (areaId: number) => void;
+  onToggleState: (areaId: number) => void | Promise<void>;
 }): DataTableColumn<Area>[] {
   return [
     {
@@ -101,13 +120,14 @@ export function createAreaColumns({
     },
     {
       id: "accion",
-      header: "Accion",
+      header: "Acciones",
       className: "text-right",
       cell: (area) =>
         renderActionCell({
           canManage,
           isActive: area.state,
-          onClick: () => onDeactivate(area.id)
+          onEdit: () => onEdit(area.id),
+          onToggleState: () => onToggleState(area.id)
         })
     }
   ];
@@ -115,10 +135,12 @@ export function createAreaColumns({
 
 export function createCargoColumns({
   canManage,
-  onDeactivate
+  onEdit,
+  onToggleState
 }: {
   canManage: boolean;
-  onDeactivate: (cargoId: number) => void;
+  onEdit: (cargoId: number) => void;
+  onToggleState: (cargoId: number) => void | Promise<void>;
 }): DataTableColumn<Cargo>[] {
   return [
     {
@@ -143,13 +165,14 @@ export function createCargoColumns({
     },
     {
       id: "accion",
-      header: "Accion",
+      header: "Acciones",
       className: "text-right",
       cell: (cargo) =>
         renderActionCell({
           canManage,
           isActive: cargo.state,
-          onClick: () => onDeactivate(cargo.id)
+          onEdit: () => onEdit(cargo.id),
+          onToggleState: () => onToggleState(cargo.id)
         })
     }
   ];

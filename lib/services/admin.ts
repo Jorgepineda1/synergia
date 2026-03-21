@@ -1,6 +1,10 @@
 import { apiFetch } from "@/lib/http";
 import type { Cargo } from "@/lib/types/cargo";
 import type { Page } from "@/lib/types/pagination";
+import {
+  normalizePermission,
+  type Permission
+} from "@/lib/types/permission";
 import type { Role } from "@/lib/types/role";
 import type { UserRead } from "@/lib/types/user";
 
@@ -38,6 +42,36 @@ export function createRole(
   );
 }
 
+export function updateRole(
+  authHeader: string,
+  roleId: number,
+  payload: {
+    name?: string;
+    description?: string | null;
+    state?: boolean;
+    permission_ids?: number[];
+  }
+) {
+  return apiFetch<Role>(
+    `/api/roles/${roleId}`,
+    {
+      method: "PUT",
+      body: JSON.stringify(payload)
+    },
+    authHeader
+  );
+}
+
+export function deactivateRole(authHeader: string, roleId: number) {
+  return apiFetch<void>(
+    `/api/roles/${roleId}`,
+    {
+      method: "DELETE"
+    },
+    authHeader
+  );
+}
+
 export function createUser(
   authHeader: string,
   payload: {
@@ -66,6 +100,7 @@ export function updateUser(
   payload: {
     email?: string;
     full_name?: string;
+    password?: string;
     is_active?: boolean;
     role_id?: number | null;
     cargo_id?: number | null;
@@ -79,4 +114,46 @@ export function updateUser(
     },
     authHeader
   );
+}
+
+export function listPermissions(authHeader: string) {
+  return apiFetch<Page<Permission>>("/api/permissions/all", undefined, authHeader).then(
+    (response) => ({
+      ...response,
+      items: response.items.map(normalizePermission)
+    })
+  );
+}
+
+export function createPermission(
+  authHeader: string,
+  payload: { name: string; description: string | null }
+) {
+  return apiFetch<Permission>(
+    "/api/permissions/",
+    {
+      method: "POST",
+      body: JSON.stringify(payload)
+    },
+    authHeader
+  ).then(normalizePermission);
+}
+
+export function updatePermission(
+  authHeader: string,
+  permissionId: number,
+  payload: {
+    name?: string;
+    description?: string | null;
+    state?: boolean;
+  }
+) {
+  return apiFetch<Permission>(
+    `/api/permissions/${permissionId}`,
+    {
+      method: "PUT",
+      body: JSON.stringify(payload)
+    },
+    authHeader
+  ).then(normalizePermission);
 }

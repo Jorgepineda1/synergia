@@ -11,7 +11,7 @@ export function RegisterFormCard() {
     <div className="rounded-[2rem] border border-black/5 bg-white p-6 lg:p-8">
       <form onSubmit={handleRegister} className="grid gap-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.28em] text-brand.primary">
+          <p className="text-xs font-semibold uppercase tracking-[0.28em] text-brand-primary">
             Nuevo acceso
           </p>
           <h2 className="mt-2 text-3xl font-semibold tracking-tight text-ink">
@@ -38,7 +38,7 @@ export function RegisterFormCard() {
             onChange={(event) =>
               setForm((previous) => ({ ...previous, username: event.target.value }))
             }
-            className="rounded-2xl border border-black/10 bg-white px-4 py-3 outline-none transition focus:border-brand.primary"
+            className="rounded-2xl border border-black/10 bg-white px-4 py-3 outline-none transition focus:border-brand-primary"
             required
           />
         </label>
@@ -51,7 +51,7 @@ export function RegisterFormCard() {
             onChange={(event) =>
               setForm((previous) => ({ ...previous, email: event.target.value }))
             }
-            className="rounded-2xl border border-black/10 bg-white px-4 py-3 outline-none transition focus:border-brand.primary"
+            className="rounded-2xl border border-black/10 bg-white px-4 py-3 outline-none transition focus:border-brand-primary"
             required
           />
         </label>
@@ -64,7 +64,7 @@ export function RegisterFormCard() {
             onChange={(event) =>
               setForm((previous) => ({ ...previous, fullName: event.target.value }))
             }
-            className="rounded-2xl border border-black/10 bg-white px-4 py-3 outline-none transition focus:border-brand.primary"
+            className="rounded-2xl border border-black/10 bg-white px-4 py-3 outline-none transition focus:border-brand-primary"
           />
         </label>
 
@@ -77,7 +77,7 @@ export function RegisterFormCard() {
               onChange={(event) =>
                 setForm((previous) => ({ ...previous, password: event.target.value }))
               }
-              className="rounded-2xl border border-black/10 bg-white px-4 py-3 outline-none transition focus:border-brand.primary"
+              className="rounded-2xl border border-black/10 bg-white px-4 py-3 outline-none transition focus:border-brand-primary"
               required
             />
           </label>
@@ -93,7 +93,7 @@ export function RegisterFormCard() {
                   confirmPassword: event.target.value
                 }))
               }
-              className="rounded-2xl border border-black/10 bg-white px-4 py-3 outline-none transition focus:border-brand.primary"
+              className="rounded-2xl border border-black/10 bg-white px-4 py-3 outline-none transition focus:border-brand-primary"
               required
             />
           </label>
@@ -102,14 +102,14 @@ export function RegisterFormCard() {
         <button
           type="submit"
           disabled={loading}
-          className="rounded-2xl bg-gradient-to-r from-brand.primary to-brand.accent px-4 py-3 text-base font-semibold text-white shadow-[0_18px_40px_-24px_rgba(20,68,108,0.95)] disabled:cursor-not-allowed disabled:opacity-50"
+          className="rounded-2xl bg-gradient-to-r from-brand-primary to-brand-accent px-4 py-3 text-base font-semibold text-white shadow-[0_18px_40px_-24px_rgba(20,68,108,0.95)] transition hover:from-[#123f63] hover:to-[#1a8a50] disabled:cursor-not-allowed disabled:opacity-50"
         >
           {loading ? "Creando cuenta..." : "Crear usuario"}
         </button>
 
-        <p className="text-center text-sm text-brand.gray">
+        <p className="text-center text-sm text-brand-gray">
           Ya tienes cuenta?{" "}
-          <Link href="/login" className="font-semibold text-brand.primary">
+          <Link href="/login" className="font-semibold text-brand-primary">
             Inicia sesion aqui
           </Link>
         </p>
