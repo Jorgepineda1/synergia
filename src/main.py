@@ -3,7 +3,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi_pagination import add_pagination
-
 from src.routes.areas import router as areas_router
 from src.routes.auth import router as auth_router
 from src.routes.cargos import router as cargos_router
@@ -13,9 +12,6 @@ from src.routes.permisos import router as permisos_router
 from src.routes.roles import router as roles_router
 from src.routes.users import router as users_router
 from src.settings.config import settings
-
-
-
 
 app = FastAPI(
     title=settings.app_name,
