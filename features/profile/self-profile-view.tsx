@@ -7,6 +7,7 @@ import { useEffect, useMemo, useState } from "react";
 
 import { MessageBanner } from "@/components/ui/message-banner";
 import { Panel } from "@/components/ui/panel";
+import { getDefaultAuthenticatedPath } from "@/lib/auth/session-routing";
 import { buildBasicHeader } from "@/lib/http";
 import { updateUser } from "@/lib/services/admin";
 import { useAuthSessionContext } from "@/providers/auth-session-provider";
@@ -36,6 +37,7 @@ export function SelfProfileView() {
   const feedback = useFeedback();
   const session = useAuthSessionContext();
   const user = session.currentUser;
+  const backHref = getDefaultAuthenticatedPath(session);
   const [form, setForm] = useState<ProfileFormState>({
     fullName: user?.full_name ?? "",
     email: user?.email ?? "",
@@ -293,7 +295,7 @@ export function SelfProfileView() {
 
           <div className="flex flex-wrap items-center justify-between gap-3">
             <Link
-              href={session.canViewAdmin ? "/admin" : "/"}
+              href={backHref}
               className="rounded-xl border border-black/10 px-4 py-2 text-sm font-semibold text-ink transition hover:bg-black/5"
             >
               Volver

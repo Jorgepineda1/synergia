@@ -1,7 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
+import { deriveSessionAccess } from "@/lib/auth/session-access";
+import type {
+  AuthSessionContextValue,
+  AuthSessionSnapshot,
+  AuthSessionStatus
+} from "@/lib/auth/session-types";
 import {
   clearStoredAuthHeader,
   getStoredAuthHeader,
@@ -9,218 +15,176 @@ import {
 } from "@/lib/client/auth-storage";
 import { getSessionSnapshot, login as loginService } from "@/lib/services/auth";
 import type { LoginRequest } from "@/lib/types/auth";
-import type { Permission } from "@/lib/types/permission";
-import type { UserSession } from "@/lib/types/user";
 
-export function useAuthSession() {
-  const [authHeader, setAuthHeader] = useState<string | null>(null);
-  const [currentUser, setCurrentUser] = useState<UserSession | null>(null);
-  const [permissions, setPermissions] = useState<Permission[]>([]);
-  const [booting, setBooting] = useState(true);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+const EMPTY_SNAPSHOT: AuthSessionSnapshot = {
+  authHeader: null,
+  currentUser: null,
+  permissions: []
+};
+
+const INITIAL_STATUS: AuthSessionStatus = {
+  booting: true,
+  loading: false,
+  error: null,
+  notice: null
+};
+
+export function useAuthSession(): AuthSessionContextValue {
+  const [snapshot, setSnapshot] = useState<AuthSessionSnapshot>(EMPTY_SNAPSHOT);
+  const [status, setStatus] = useState<AuthSessionStatus>(INITIAL_STATUS);
+
+  const setError = useCallback((value: string | null) => {
+    setStatus((previous) => ({ ...previous, error: value }));
+  }, []);
+
+  const setNotice = useCallback((value: string | null) => {
+    setStatus((previous) => ({ ...previous, notice: value }));
+  }, []);
+
+  const syncSessionSnapshot = useCallback(async (authHeader: string) => {
+    const { me, permissions } = await getSessionSnapshot(authHeader);
+    const nextSnapshot = {
+      authHeader,
+      currentUser: me,
+      permissions
+    };
+
+    setSnapshot(nextSnapshot);
+
+    return {
+      ...nextSnapshot,
+      ...deriveSessionAccess(nextSnapshot)
+    };
+  }, []);
+
+  const clearSession = useCallback((notice: string | null = null) => {
+    clearStoredAuthHeader();
+    setSnapshot(EMPTY_SNAPSHOT);
+    setStatus((previous) => ({
+      ...previous,
+      booting: false,
+      error: null,
+      notice
+    }));
+  }, []);
 
   useEffect(() => {
     void (async () => {
       const storedHeader = getStoredAuthHeader();
       if (!storedHeader) {
-        setBooting(false);
+        setStatus((previous) => ({ ...previous, booting: false }));
         return;
       }
 
       try {
-        const { me, permissions: nextPermissions } =
-          await getSessionSnapshot(storedHeader);
-        setAuthHeader(storedHeader);
-        setCurrentUser(me);
-        setPermissions(nextPermissions);
+        await syncSessionSnapshot(storedHeader);
       } catch {
-        clearStoredAuthHeader();
+        clearSession();
       } finally {
-        setBooting(false);
+        setStatus((previous) => ({ ...previous, booting: false }));
       }
     })();
-  }, []);
+  }, [clearSession, syncSessionSnapshot]);
 
   useEffect(() => {
-    if (!notice) return;
+    if (!status.notice) return;
 
     const timeoutId = window.setTimeout(() => {
       setNotice(null);
     }, 5000);
 
     return () => window.clearTimeout(timeoutId);
-  }, [notice]);
+  }, [setNotice, status.notice]);
 
-  async function login(payload: LoginRequest) {
-    setLoading(true);
-    setError(null);
-    setNotice(null);
+  const login = useCallback(async (payload: LoginRequest) => {
+    setStatus((previous) => ({
+      ...previous,
+      loading: true,
+      error: null,
+      notice: null
+    }));
 
     try {
       const { authHeader: nextHeader } = await loginService(payload);
-      const { me, permissions: nextPermissions } =
-        await getSessionSnapshot(nextHeader);
       setStoredAuthHeader(nextHeader);
-      setAuthHeader(nextHeader);
-      setCurrentUser(me);
-      setPermissions(nextPermissions);
+      const nextSession = await syncSessionSnapshot(nextHeader);
       setNotice("Sesion iniciada correctamente.");
-      return me;
+      return nextSession;
     } catch (err) {
       const message =
         err instanceof Error ? err.message : "No se pudo iniciar sesion";
       setError(message);
       throw err;
     } finally {
-      setLoading(false);
+      setStatus((previous) => ({ ...previous, loading: false }));
     }
-  }
+  }, [setError, setNotice, syncSessionSnapshot]);
 
-  async function refreshSession() {
-    if (!authHeader) return null;
-    setLoading(true);
-    setError(null);
-    setNotice(null);
+  const refreshSession = useCallback(async () => {
+    if (!snapshot.authHeader) return null;
+
+    setStatus((previous) => ({
+      ...previous,
+      loading: true,
+      error: null,
+      notice: null
+    }));
+
     try {
-      const { me, permissions: nextPermissions } =
-        await getSessionSnapshot(authHeader);
-      setCurrentUser(me);
-      setPermissions(nextPermissions);
+      const nextSession = await syncSessionSnapshot(snapshot.authHeader);
       setNotice("Datos actualizados.");
-      return me;
+      return nextSession.currentUser;
     } catch (err) {
       const message =
         err instanceof Error ? err.message : "No se pudo actualizar";
       setError(message);
       throw err;
     } finally {
-      setLoading(false);
+      setStatus((previous) => ({ ...previous, loading: false }));
     }
-  }
+  }, [setError, setNotice, snapshot.authHeader, syncSessionSnapshot]);
 
-  function replaceAuthHeader(nextHeader: string) {
+  const replaceAuthHeader = useCallback((nextHeader: string) => {
     setStoredAuthHeader(nextHeader);
-    setAuthHeader(nextHeader);
-  }
+    setSnapshot((previous) => ({ ...previous, authHeader: nextHeader }));
+  }, []);
 
-  function logout() {
-    clearStoredAuthHeader();
-    setAuthHeader(null);
-    setCurrentUser(null);
-    setPermissions([]);
-    setError(null);
-    setNotice("Sesion cerrada.");
-  }
+  const logout = useCallback(() => {
+    clearSession("Sesion cerrada.");
+  }, [clearSession]);
 
-  const isAuthenticated = Boolean(authHeader && currentUser);
-  const currentUserRole = currentUser?.role;
-  const permissionNames = useMemo(
+  const access = useMemo(
     () =>
-      new Set(
-        permissions
-          .filter((permission) => permission.state)
-          .map((permission) => permission.name)
-      ),
-    [permissions]
+      deriveSessionAccess({
+        authHeader: snapshot.authHeader,
+        currentUser: snapshot.currentUser,
+        permissions: snapshot.permissions
+      }),
+    [snapshot.authHeader, snapshot.currentUser, snapshot.permissions]
   );
-  const isRoot = useMemo(
-    () => currentUserRole?.name === "ROOT",
-    [currentUserRole]
-  );
-  const canReadRoles = useMemo(
-    () => permissionNames.has("roles.read") || permissionNames.has("permissions.read"),
-    [permissionNames]
-  );
-  const canManageRoleCatalog = useMemo(
-    () =>
-      permissionNames.has("roles.create") ||
-      permissionNames.has("roles.update") ||
-      permissionNames.has("roles.delete"),
-    [permissionNames]
-  );
-  const canManagePermissionCatalog = useMemo(
-    () =>
-      permissionNames.has("permissions.create") ||
-      permissionNames.has("permissions.update") ||
-      permissionNames.has("permissions.delete"),
-    [permissionNames]
-  );
-  const canReadUsers = useMemo(
-    () => permissionNames.has("users.read"),
-    [permissionNames]
-  );
-  const canManageUsers = useMemo(
-    () =>
-      permissionNames.has("users.create") ||
-      permissionNames.has("users.update") ||
-      permissionNames.has("users.delete"),
-    [permissionNames]
-  );
-  const canReadOrganization = useMemo(
-    () =>
-      permissionNames.has("gerencias.read") ||
-      permissionNames.has("areas.read") ||
-      permissionNames.has("cargos.read"),
-    [permissionNames]
-  );
-  const canManageRoles = useMemo(
-    () => canManageRoleCatalog || canManagePermissionCatalog,
-    [canManagePermissionCatalog, canManageRoleCatalog]
-  );
-  const canManageOrganization = useMemo(
-    () =>
-      permissionNames.has("gerencias.create") ||
-      permissionNames.has("gerencias.update") ||
-      permissionNames.has("gerencias.delete") ||
-      permissionNames.has("areas.create") ||
-      permissionNames.has("areas.update") ||
-      permissionNames.has("areas.delete") ||
-      permissionNames.has("cargos.create") ||
-      permissionNames.has("cargos.update") ||
-      permissionNames.has("cargos.delete"),
-    [permissionNames]
-  );
-  const canViewAdmin = useMemo(
-    () =>
-      isRoot ||
-      canReadRoles ||
-      canManageRoles ||
-      canReadUsers ||
-      canManageUsers ||
-      canReadOrganization ||
-      canManageOrganization,
+
+  return useMemo(
+    () => ({
+      ...snapshot,
+      ...status,
+      ...access,
+      login,
+      refreshSession,
+      replaceAuthHeader,
+      logout,
+      setError,
+      setNotice
+    }),
     [
-      canManageOrganization,
-      canManageRoles,
-      canManageUsers,
-      canReadOrganization,
-      canReadRoles,
-      canReadUsers,
-      isRoot
+      access,
+      login,
+      logout,
+      refreshSession,
+      replaceAuthHeader,
+      setError,
+      setNotice,
+      snapshot,
+      status
     ]
   );
-
-  return {
-    authHeader,
-    currentUser,
-    permissions,
-    booting,
-    loading,
-    error,
-    notice,
-    isAuthenticated,
-    isRoot,
-    canManageUsers,
-    canManageRoles,
-    canManageOrganization,
-    canViewAdmin,
-    setError,
-    setNotice,
-    login,
-    refreshSession,
-    replaceAuthHeader,
-    logout
-  };
 }

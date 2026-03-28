@@ -3,10 +3,9 @@
 import { createContext, useContext } from "react";
 
 import { useAuthSession } from "@/hooks/use-auth-session";
+import type { AuthSessionContextValue } from "@/lib/auth/session-types";
 
-type AuthSessionValue = ReturnType<typeof useAuthSession>;
-
-const AuthSessionContext = createContext<AuthSessionValue | null>(null);
+const AuthSessionContext = createContext<AuthSessionContextValue | null>(null);
 
 export function AuthSessionProvider({
   children

@@ -2,30 +2,41 @@
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useMemo, useState } from "react";
 
 import { LoginFormCard } from "@/features/auth/login-form-card";
+import { getDefaultAuthenticatedPath } from "@/lib/auth/session-routing";
+import type { LoginRequest } from "@/lib/types/auth";
 import { useAuthSessionContext } from "@/providers/auth-session-provider";
 
 export function LoginPageClient() {
   const router = useRouter();
   const session = useAuthSessionContext();
-  const [loginForm, setLoginForm] = useState({
-    username: "admin",
-    password: "admin123"
+  const defaultAuthenticatedPath = useMemo(
+    () => getDefaultAuthenticatedPath(session),
+    [session.canViewAdmin]
+  );
+  const [loginForm, setLoginForm] = useState<LoginRequest>({
+    username: "",
+    password: ""
   });
 
   useEffect(() => {
     if (!session.booting && session.isAuthenticated) {
-      router.replace("/admin");
+      router.replace(defaultAuthenticatedPath);
     }
-  }, [router, session.booting, session.isAuthenticated]);
+  }, [
+    defaultAuthenticatedPath,
+    router,
+    session.booting,
+    session.isAuthenticated
+  ]);
 
   async function handleLogin(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     try {
-      await session.login(loginForm);
-      router.replace("/admin");
+      const nextSession = await session.login(loginForm);
+      router.replace(getDefaultAuthenticatedPath(nextSession));
     } catch {
       // handled by hook state
     }

@@ -1,7 +1,12 @@
 "use client";
 
+import { useEffect, useMemo } from "react";
 import { usePathname, useRouter } from "next/navigation";
 
+import {
+  getSessionRedirectPath,
+  isPublicPath
+} from "@/lib/auth/session-routing";
 import { TopNav } from "@/components/layout/top-nav";
 import { useAuthSessionContext } from "@/providers/auth-session-provider";
 import { useFeedback } from "@/providers/feedback-provider";
@@ -12,8 +17,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const feedback = useFeedback();
   const session = useAuthSessionContext();
 
-  const showShell =
-    pathname !== "/" && pathname !== "/login" && pathname !== "/register";
+  const showShell = !isPublicPath(pathname);
+  const redirectPath = useMemo(() => {
+    if (session.booting) {
+      return null;
+    }
+
+    return getSessionRedirectPath(pathname, session);
+  }, [pathname, session.booting, session.canViewAdmin, session.isAuthenticated]);
+
+  useEffect(() => {
+    if (!redirectPath || redirectPath === pathname) return;
+    router.replace(redirectPath);
+  }, [pathname, redirectPath, router]);
 
   async function handleRefresh() {
     try {
@@ -35,6 +51,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
     session.logout();
     router.replace("/login");
+  }
+
+  if (redirectPath && redirectPath !== pathname) {
+    return (
+      <main className="flex min-h-0 flex-1 items-center justify-center overflow-hidden px-4 py-8 sm:px-6">
+        <div className="rounded-[2rem] border border-white/80 bg-white/90 px-8 py-10 shadow-[0_25px_80px_-55px_rgba(14,17,22,0.55)] backdrop-blur">
+          <h1 className="text-2xl font-semibold text-ink">Redirigiendo...</h1>
+        </div>
+      </main>
+    );
   }
 
   if (!showShell) {

@@ -28,7 +28,7 @@ export function SessionFeedbackBridge() {
       autoCloseMs: 3200
     });
     session.setNotice(null);
-  }, [feedback, session, session.notice]);
+  }, [feedback, session.notice, session.setNotice]);
 
   useEffect(() => {
     if (!session.error) return;
@@ -39,7 +39,7 @@ export function SessionFeedbackBridge() {
       description: session.error
     });
     session.setError(null);
-  }, [feedback, session, session.error]);
+  }, [feedback, session.error, session.setError]);
 
   return null;
 }
