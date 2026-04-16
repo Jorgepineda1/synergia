@@ -44,8 +44,14 @@ export function AdminOrganizationView() {
   const feedback = useFeedback();
   const {
     areas,
+    canCreateAreas,
+    canCreateCargos,
+    canCreateGerencias,
+    canUpdateAreas,
+    canUpdateCargos,
+    canUpdateGerencias,
     cargos,
-    canManageOrganization,
+    dataLoading,
     createArea,
     createCargo,
     createGerencia,
@@ -81,7 +87,7 @@ export function AdminOrganizationView() {
   const gerenciaColumns = useMemo(
     () =>
       createGerenciaColumns({
-        canManage: canManageOrganization,
+        canManage: canUpdateGerencias,
         onEdit: (gerenciaId) => {
           const gerencia = gerencias.find((item) => item.id === gerenciaId);
           if (!gerencia) return;
@@ -108,13 +114,13 @@ export function AdminOrganizationView() {
           toggleGerenciaState(gerenciaId);
         }
       }),
-    [canManageOrganization, feedback, gerencias, toggleGerenciaState]
+    [canUpdateGerencias, feedback, gerencias, toggleGerenciaState]
   );
 
   const areaColumns = useMemo(
     () =>
       createAreaColumns({
-        canManage: canManageOrganization,
+        canManage: canUpdateAreas,
         onEdit: (areaId) => {
           const area = areas.find((item) => item.id === areaId);
           if (!area) return;
@@ -141,13 +147,13 @@ export function AdminOrganizationView() {
           toggleAreaState(areaId);
         }
       }),
-    [areas, canManageOrganization, feedback, toggleAreaState]
+    [areas, canUpdateAreas, feedback, toggleAreaState]
   );
 
   const cargoColumns = useMemo(
     () =>
       createCargoColumns({
-        canManage: canManageOrganization,
+        canManage: canUpdateCargos,
         onEdit: (cargoId) => {
           const cargo = cargos.find((item) => item.id === cargoId);
           if (!cargo) return;
@@ -175,7 +181,7 @@ export function AdminOrganizationView() {
           toggleCargoState(cargoId);
         }
       }),
-    [canManageOrganization, cargos, feedback, toggleCargoState]
+    [canUpdateCargos, cargos, feedback, toggleCargoState]
   );
 
   function closeGerenciaModal() {
@@ -240,6 +246,7 @@ export function AdminOrganizationView() {
           right={<PillBadge label={`${gerencias.length} registradas`} />}
         >
           <DataTable
+            loading={dataLoading}
             columns={gerenciaColumns}
             rows={gerencias}
             rowKey={(gerencia) => gerencia.id}
@@ -248,7 +255,7 @@ export function AdminOrganizationView() {
             emptyMessage="No hay gerencias para los filtros seleccionados."
           />
 
-          {canManageOrganization ? (
+          {canCreateGerencias ? (
             <GerenciaForm
               form={gerenciaForm}
               setForm={setGerenciaForm}
@@ -264,6 +271,7 @@ export function AdminOrganizationView() {
       {activeSection === "areas" ? (
         <Panel title="Areas" right={<PillBadge label={`${areas.length} registradas`} />}>
           <DataTable
+            loading={dataLoading}
             columns={areaColumns}
             rows={areas}
             rowKey={(area) => area.id}
@@ -273,7 +281,7 @@ export function AdminOrganizationView() {
             emptyMessage="No hay areas para los filtros seleccionados."
           />
 
-          {canManageOrganization ? (
+          {canCreateAreas ? (
             <AreaForm
               form={areaForm}
               gerencias={gerencias}
@@ -293,6 +301,7 @@ export function AdminOrganizationView() {
       {activeSection === "cargos" ? (
         <Panel title="Cargos" right={<PillBadge label={`${cargos.length} registrados`} />}>
           <DataTable
+            loading={dataLoading}
             columns={cargoColumns}
             rows={cargos}
             rowKey={(cargo) => cargo.id}
@@ -302,7 +311,7 @@ export function AdminOrganizationView() {
             emptyMessage="No hay cargos para los filtros seleccionados."
           />
 
-          {canManageOrganization ? (
+          {canCreateCargos ? (
             <CargoForm
               form={cargoForm}
               areas={areas}

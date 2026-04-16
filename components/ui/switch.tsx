@@ -19,7 +19,7 @@ export function Switch({
 }: SwitchProps) {
   return (
     <label
-      className={`inline-flex min-h-[46px] items-center gap-3 rounded-2xl border border-black/10 bg-white px-4 py-2 text-sm text-ink transition ${
+      className={`inline-flex min-h-[46px] items-center gap-3 rounded-2xl border surface-card px-4 py-2 text-sm text-ink transition ${
         disabled ? "cursor-not-allowed opacity-60" : "cursor-pointer"
       } ${className}`}
     >
@@ -31,8 +31,8 @@ export function Switch({
           onChange={(event) => onCheckedChange(event.target.checked)}
           className="peer sr-only"
         />
-        <span className="absolute inset-0 rounded-full bg-[#c3cad5] transition peer-checked:bg-brand-primary peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand-primary/40" />
-        <span className="absolute left-1 h-5 w-5 rounded-full bg-white shadow-[0_4px_10px_rgba(11,30,46,0.18)] transition-transform duration-200 peer-checked:translate-x-5" />
+        <span className="absolute inset-0 rounded-full bg-[color:var(--border-strong)] transition peer-checked:bg-brand-primary peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand-primary/40" />
+        <span className="absolute left-1 h-5 w-5 rounded-full bg-[color:var(--bg-elevated-strong)] shadow-[0_4px_10px_rgba(11,30,46,0.18)] transition-transform duration-200 peer-checked:translate-x-5" />
       </span>
 
       {label || description ? (

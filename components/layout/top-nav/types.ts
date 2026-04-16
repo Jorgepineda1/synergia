@@ -1,8 +1,9 @@
+import type { AuthSessionAccess } from "@/lib/auth/session-access";
 import type { UserSession } from "@/lib/types/user";
 
 export type TopNavProps = {
   currentUser: UserSession | null;
-  canViewAdmin?: boolean;
+  access: Pick<AuthSessionAccess, "canViewAdmin" | "canViewHr" | "canViewAreaOperator">;
   pathname?: string;
   loading?: boolean;
   onRefresh?: () => void;

@@ -6,7 +6,34 @@ import {
   type Permission
 } from "@/lib/types/permission";
 import type { Role } from "@/lib/types/role";
-import type { UserRead } from "@/lib/types/user";
+import type { Area, UserRead } from "@/lib/types/user";
+
+export type CreateUserPayload = {
+  username: string;
+  email: string;
+  full_name: string;
+  password: string;
+  is_active: boolean;
+  role_id: number;
+  cargo_id?: number | null;
+  empleado_id?: number | null;
+  tipo_documento?: string;
+  numero_documento?: string;
+  jefe_id?: number | null;
+};
+
+export type UpdateUserPayload = {
+  email?: string;
+  full_name?: string;
+  password?: string;
+  is_active?: boolean;
+  role_id?: number | null;
+  cargo_id?: number | null;
+  empleado_id?: number | null;
+  tipo_documento?: string;
+  numero_documento?: string;
+  jefe_id?: number | null;
+};
 
 export function listRoles(authHeader: string) {
   return apiFetch<Page<Role>>("/api/roles/all", undefined, authHeader);
@@ -18,6 +45,10 @@ export function listActiveRoles(authHeader: string) {
 
 export function listActiveCargos(authHeader: string) {
   return apiFetch<Page<Cargo>>("/api/cargos/", undefined, authHeader);
+}
+
+export function listActiveAreas(authHeader: string) {
+  return apiFetch<Page<Area>>("/api/areas/", undefined, authHeader);
 }
 
 export function listUsers(authHeader: string) {
@@ -74,15 +105,7 @@ export function deactivateRole(authHeader: string, roleId: number) {
 
 export function createUser(
   authHeader: string,
-  payload: {
-    username: string;
-    email: string;
-    full_name: string;
-    password: string;
-    is_active: boolean;
-    role_id: number;
-    cargo_id: number;
-  }
+  payload: CreateUserPayload
 ) {
   return apiFetch<UserRead>(
     "/api/users/",
@@ -97,14 +120,7 @@ export function createUser(
 export function updateUser(
   authHeader: string,
   userId: number,
-  payload: {
-    email?: string;
-    full_name?: string;
-    password?: string;
-    is_active?: boolean;
-    role_id?: number | null;
-    cargo_id?: number | null;
-  }
+  payload: UpdateUserPayload
 ) {
   return apiFetch<UserRead>(
     `/api/users/${userId}`,

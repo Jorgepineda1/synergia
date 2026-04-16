@@ -1,7 +1,6 @@
 "use client";
 
-import Image from "next/image";
-
+import { BrandLogo } from "@/components/brand/brand-logo";
 import { MenuIcon } from "@/components/layout/sidebar/icons";
 import { SidebarShell } from "@/components/layout/sidebar/sidebar-shell";
 import type { NavMenu, TopNavProps } from "@/components/layout/top-nav/types";
@@ -37,18 +36,12 @@ export function MobileSidebar({
 }: MobileSidebarProps) {
   return (
     <>
-      <div className="fixed inset-x-3 top-3 z-30 lg:hidden">
-        <div className="rounded-[1.75rem] border border-white/80 bg-white/88 p-3 shadow-[0_22px_70px_-45px_rgba(14,17,22,0.6)] backdrop-blur">
+      <div className="fixed inset-x-3 top-3 z-40 lg:hidden">
+        <div className="surface-card rounded-[1.75rem] border p-3 backdrop-blur">
           <div className="flex items-center justify-between gap-3">
             <div className="flex min-w-0 items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-[1.1rem] bg-white shadow-[0_14px_35px_-24px_rgba(20,68,108,0.9)]">
-                <Image
-                  src="/brand/light/logo-icon-64.png"
-                  alt="Sinergia Financiera"
-                  width={32}
-                  height={32}
-                  priority
-                />
+              <div className="surface-card-strong flex h-11 w-11 items-center justify-center rounded-[1.1rem] border">
+                <BrandLogo compact className="h-8 w-8" />
               </div>
               <div className="min-w-0">
                 <p className="truncate text-[11px] font-semibold uppercase tracking-[0.25em] text-brand-primary">
@@ -73,14 +66,14 @@ export function MobileSidebar({
 
       {mobileOpen ? (
         <div
-          className="fixed inset-0 z-20 overflow-hidden bg-[rgba(11,30,46,0.24)] px-3 pb-3 pt-20 lg:hidden"
+          className="fixed inset-0 z-50 overflow-y-auto bg-[color:var(--overlay)] px-3 pb-3 pt-20 lg:hidden"
           onClick={(event) => {
             if (event.target === event.currentTarget) {
               onCloseMobile();
             }
           }}
         >
-          <div className="h-full w-full max-w-full overflow-hidden rounded-[2rem] shadow-[0_30px_90px_-55px_rgba(14,17,22,0.65)] transition duration-300">
+          <div className="min-h-[calc(100vh-6rem)] w-full max-w-full overflow-hidden rounded-[2rem] shadow-[0_30px_90px_-55px_rgba(14,17,22,0.65)] transition duration-300">
             <SidebarShell
               currentUser={currentUser}
               pathname={pathname}

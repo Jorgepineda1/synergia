@@ -7,6 +7,14 @@ export function isPublicPath(pathname: string) {
 }
 
 export function getDefaultAuthenticatedPath(access: AuthSessionAccess) {
+  if (access.canViewAreaOperator && !access.isRoot) {
+    return "/area-operator";
+  }
+
+  if (access.canViewHr && !access.isRoot) {
+    return "/rrhh";
+  }
+
   return access.canViewAdmin ? "/admin" : "/profile";
 }
 
@@ -23,6 +31,14 @@ export function getSessionRedirectPath(
   }
 
   if (pathname.startsWith("/admin") && !access.canViewAdmin) {
+    return getDefaultAuthenticatedPath(access);
+  }
+
+  if (pathname.startsWith("/rrhh") && !access.canViewHr) {
+    return getDefaultAuthenticatedPath(access);
+  }
+
+  if (pathname.startsWith("/area-operator") && !access.canViewAreaOperator) {
     return getDefaultAuthenticatedPath(access);
   }
 

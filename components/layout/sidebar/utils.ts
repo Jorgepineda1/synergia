@@ -2,7 +2,10 @@ import type { MenuItem } from "@/components/layout/top-nav/types";
 
 export function getItemActive(pathname: string | undefined, href?: string) {
   if (!pathname || !href) return false;
-  if (href === "/admin") return pathname === href;
+
+  // Root module entries should only be active on their exact landing page.
+  if (href === "/admin" || href === "/rrhh") return pathname === href;
+
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 

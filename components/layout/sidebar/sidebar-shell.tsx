@@ -1,7 +1,6 @@
 "use client";
 
-import Image from "next/image";
-
+import { BrandLogo } from "@/components/brand/brand-logo";
 import { SidebarAccountPanel } from "@/components/layout/sidebar/account-panel";
 import { SidebarMenuSection } from "@/components/layout/sidebar/menu-section";
 import { getInitials } from "@/components/layout/sidebar/utils";
@@ -35,7 +34,7 @@ export function SidebarShell({
   return (
     <aside
       onClick={collapsed ? onToggleCollapsed : undefined}
-      className={`flex h-full min-h-0 w-full max-w-full flex-col overflow-y-auto overflow-x-hidden rounded-[2rem] border border-white/80 bg-white/86 shadow-[0_30px_90px_-55px_rgba(14,17,22,0.65)] backdrop-blur ${
+      className={`surface-card flex h-full min-h-0 w-full max-w-full flex-col overflow-hidden rounded-[2rem] border backdrop-blur ${
         collapsed ? "cursor-pointer" : ""
       }`}
     >
@@ -43,14 +42,8 @@ export function SidebarShell({
         <div
           className={`flex ${collapsed ? "flex-col items-center gap-3" : "items-start justify-between gap-3"}`}
         >
-          <div className="flex h-12 w-12 items-center justify-center rounded-[1.25rem] bg-white shadow-[0_14px_35px_-24px_rgba(20,68,108,0.9)]">
-            <Image
-              src="/brand/light/logo-icon-64.png"
-              alt="Sinergia Financiera"
-              width={36}
-              height={36}
-              priority
-            />
+          <div className="surface-card-strong flex h-12 w-12 items-center justify-center rounded-[1.25rem] border">
+            <BrandLogo compact className="h-9 w-9" />
           </div>
           {collapsed ? null : (
             <>
@@ -67,7 +60,9 @@ export function SidebarShell({
         </div>
       </div>
 
-      <div className={`min-h-0 flex-1 ${collapsed ? "px-3 py-4" : "px-4 py-5"}`}>
+      <div
+        className={`min-h-0 flex-1 overflow-y-auto ${collapsed ? "px-3 py-4" : "px-4 py-5"}`}
+      >
         <div className="grid gap-3">
           {primaryMenus.map((menu) => (
             <SidebarMenuSection
@@ -82,15 +77,17 @@ export function SidebarShell({
       </div>
 
       {!collapsed && currentUser && accountMenu ? (
-        <SidebarAccountPanel
-          currentUser={currentUser}
-          accountMenu={accountMenu}
-          pathname={pathname}
-          open={openSections.cuenta ?? false}
-          onToggle={() => onToggleSection("cuenta")}
-          onNavigate={onNavigate}
-          onLogout={onLogout}
-        />
+        <div className="shrink-0">
+          <SidebarAccountPanel
+            currentUser={currentUser}
+            accountMenu={accountMenu}
+            pathname={pathname}
+            open={openSections.cuenta ?? false}
+            onToggle={() => onToggleSection("cuenta")}
+            onNavigate={onNavigate}
+            onLogout={onLogout}
+          />
+        </div>
       ) : collapsed && currentUser ? (
         <div className="border-t border-black/5 px-3 py-4">
           <div

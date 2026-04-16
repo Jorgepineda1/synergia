@@ -1,9 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
-
 import type { AdminModuleSession } from "@/features/admin/module/types";
+import { useProtectedModuleBootstrap } from "@/features/shared/module/use-protected-module-bootstrap";
 
 type UseAdminBootstrapParams = {
   session: AdminModuleSession;
@@ -16,47 +14,16 @@ export function useAdminBootstrap({
   clear,
   load
 }: UseAdminBootstrapParams) {
-  const router = useRouter();
-  const [dataReady, setDataReady] = useState(false);
-  const hasLoadedRef = useRef(false);
-
-  useEffect(() => {
-    if (session.booting) return;
-
-    if (!session.authHeader || !session.currentUser) {
-      clear();
-      router.replace("/login");
-      return;
-    }
-
-    if (hasLoadedRef.current || !session.canViewAdmin) {
-      setDataReady(true);
-      return;
-    }
-
-    hasLoadedRef.current = true;
-    void load(session.authHeader, session.canViewAdmin, session.isRoot)
-      .catch((err: unknown) => {
-        const message =
-          err instanceof Error ? err.message : "No se pudo cargar informacion";
-        session.setError(message);
-      })
-      .finally(() => {
-        setDataReady(true);
-      });
-  }, [
+  return useProtectedModuleBootstrap({
+    session,
     clear,
     load,
-    router,
-    session,
-    session.authHeader,
-    session.booting,
-    session.canViewAdmin,
-    session.currentUser,
-    session.isRoot
-  ]);
-
-  return {
-    dataReady
-  };
+    canAccess: (currentSession) => currentSession.canViewAdmin,
+    getLoadArgs: (currentSession) => [
+      currentSession.authHeader!,
+      currentSession.canViewAdmin,
+      currentSession.isRoot
+    ] as const,
+    loadErrorMessage: "No se pudo cargar informacion"
+  });
 }

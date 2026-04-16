@@ -3,6 +3,14 @@
 import { useEffect, useMemo, useState } from "react";
 
 import type { AdminModuleSession } from "@/features/admin/module/types";
+import {
+  appendSortedById,
+  replaceSortedById
+} from "@/lib/collections/entity";
+import {
+  deriveOrganizationSnapshot,
+  filterCargosByGerencia
+} from "@/lib/organization/derived";
 import type { Cargo } from "@/lib/types/cargo";
 import type { Area, Gerencia } from "@/lib/types/user";
 
@@ -12,49 +20,47 @@ type UseAdminOrganizationParams = {
   selectedGerenciaName: string;
 };
 
-function uniqueById<T extends { id: number }>(items: T[]) {
-  return items.filter(
-    (item, index, collection) =>
-      collection.findIndex((current) => current.id === item.id) === index
-  );
-}
-
 export function useAdminOrganization({
   session,
   cargos,
   selectedGerenciaName
 }: UseAdminOrganizationParams) {
+  const sourceSnapshot = useMemo(() => deriveOrganizationSnapshot(cargos), [cargos]);
   const [gerencias, setGerencias] = useState<Gerencia[]>([]);
   const [areas, setAreas] = useState<Area[]>([]);
   const [cargosState, setCargosState] = useState<Cargo[]>([]);
 
   useEffect(() => {
-    if (!cargos.length) return;
+    if (!sourceSnapshot.cargos.length) {
+      setGerencias([]);
+      setAreas([]);
+      setCargosState([]);
+      return;
+    }
 
     setGerencias((previous) =>
-      previous.length ? previous : uniqueById(cargos.map((cargo) => cargo.area.gerencia))
+      previous.length ? previous : sourceSnapshot.gerencias
     );
 
     setAreas((previous) =>
-      previous.length ? previous : uniqueById(cargos.map((cargo) => cargo.area))
+      previous.length ? previous : sourceSnapshot.areas
     );
 
-    setCargosState((previous) => (previous.length ? previous : cargos));
-  }, [cargos]);
+    setCargosState((previous) => (previous.length ? previous : sourceSnapshot.cargos));
+  }, [sourceSnapshot]);
 
   function createGerencia(payload: { name: string; description: string }) {
-    if (!session.isRoot) return;
+    if (!session.canCreateGerencias) return;
 
     const nextId = Math.max(0, ...gerencias.map((gerencia) => gerencia.id)) + 1;
-    setGerencias((previous) => [
-      ...previous,
-      {
+    setGerencias((previous) =>
+      appendSortedById(previous, {
         id: nextId,
         name: payload.name,
         description: payload.description || null,
         state: true
-      }
-    ]);
+      })
+    );
     session.setNotice(`Gerencia ${payload.name} agregada localmente.`);
   }
 
@@ -62,7 +68,7 @@ export function useAdminOrganization({
     gerenciaId: number,
     payload: { name: string; description: string }
   ) {
-    if (!session.isRoot) return;
+    if (!session.canUpdateGerencias) return;
 
     const currentGerencia = gerencias.find((item) => item.id === gerenciaId);
     if (!currentGerencia) return;
@@ -73,9 +79,7 @@ export function useAdminOrganization({
       description: payload.description || null
     };
 
-    setGerencias((previous) =>
-      previous.map((gerencia) => (gerencia.id === gerenciaId ? nextGerencia : gerencia))
-    );
+    setGerencias((previous) => replaceSortedById(previous, nextGerencia));
     setAreas((previous) =>
       previous.map((area) =>
         area.gerencia.id === gerenciaId ? { ...area, gerencia: nextGerencia } : area
@@ -98,7 +102,7 @@ export function useAdminOrganization({
   }
 
   function toggleGerenciaState(gerenciaId: number) {
-    if (!session.isRoot) return;
+    if (!session.canUpdateGerencias) return;
 
     const gerencia = gerencias.find((item) => item.id === gerenciaId);
     if (!gerencia) return;
@@ -106,11 +110,7 @@ export function useAdminOrganization({
     const nextState = !gerencia.state;
     const nextGerencia = { ...gerencia, state: nextState };
 
-    setGerencias((previous) =>
-      previous.map((gerencia) =>
-        gerencia.id === gerenciaId ? nextGerencia : gerencia
-      )
-    );
+    setGerencias((previous) => replaceSortedById(previous, nextGerencia));
     setAreas((previous) =>
       previous.map((area) =>
         area.gerencia.id === gerenciaId ? { ...area, gerencia: nextGerencia } : area
@@ -135,27 +135,26 @@ export function useAdminOrganization({
   }
 
   function createArea(payload: { name: string; gerenciaId: number }) {
-    if (!session.isRoot) return;
+    if (!session.canCreateAreas) return;
 
     const gerencia = gerencias.find((item) => item.id === payload.gerenciaId);
     if (!gerencia) return;
 
     const nextId = Math.max(0, ...areas.map((area) => area.id)) + 1;
-    setAreas((previous) => [
-      ...previous,
-      {
+    setAreas((previous) =>
+      appendSortedById(previous, {
         id: nextId,
         name: payload.name,
         state: true,
         id_responsable: null,
         gerencia
-      }
-    ]);
+      })
+    );
     session.setNotice(`Area ${payload.name} agregada localmente.`);
   }
 
   function updateArea(areaId: number, payload: { name: string; gerenciaId: number }) {
-    if (!session.isRoot) return;
+    if (!session.canUpdateAreas) return;
 
     const currentArea = areas.find((item) => item.id === areaId);
     const gerencia = gerencias.find((item) => item.id === payload.gerenciaId);
@@ -167,9 +166,7 @@ export function useAdminOrganization({
       gerencia
     };
 
-    setAreas((previous) =>
-      previous.map((area) => (area.id === areaId ? nextArea : area))
-    );
+    setAreas((previous) => replaceSortedById(previous, nextArea));
     setCargosState((previous) =>
       previous.map((cargo) =>
         cargo.area.id === areaId ? { ...cargo, area: nextArea } : cargo
@@ -179,7 +176,7 @@ export function useAdminOrganization({
   }
 
   function toggleAreaState(areaId: number) {
-    if (!session.isRoot) return;
+    if (!session.canUpdateAreas) return;
 
     const area = areas.find((item) => item.id === areaId);
     if (!area) return;
@@ -187,9 +184,7 @@ export function useAdminOrganization({
     const nextState = !area.state;
     const nextArea = { ...area, state: nextState };
 
-    setAreas((previous) =>
-      previous.map((area) => (area.id === areaId ? nextArea : area))
-    );
+    setAreas((previous) => replaceSortedById(previous, nextArea));
     setCargosState((previous) =>
       previous.map((cargo) =>
         cargo.area.id === areaId ? { ...cargo, area: nextArea } : cargo
@@ -205,22 +200,21 @@ export function useAdminOrganization({
     description: string;
     areaId: number;
   }) {
-    if (!session.isRoot) return;
+    if (!session.canCreateCargos) return;
 
     const area = areas.find((item) => item.id === payload.areaId);
     if (!area) return;
 
     const nextId = Math.max(0, ...cargosState.map((cargo) => cargo.id)) + 1;
-    setCargosState((previous) => [
-      ...previous,
-      {
+    setCargosState((previous) =>
+      appendSortedById(previous, {
         id: nextId,
         name: payload.name,
         description: payload.description || null,
         state: true,
         area
-      }
-    ]);
+      })
+    );
     session.setNotice(`Cargo ${payload.name} agregado localmente.`);
   }
 
@@ -228,29 +222,25 @@ export function useAdminOrganization({
     cargoId: number,
     payload: { name: string; description: string; areaId: number }
   ) {
-    if (!session.isRoot) return;
+    if (!session.canUpdateCargos) return;
 
     const cargo = cargosState.find((item) => item.id === cargoId);
     const area = areas.find((item) => item.id === payload.areaId);
     if (!cargo || !area) return;
 
     setCargosState((previous) =>
-      previous.map((currentCargo) =>
-        currentCargo.id === cargoId
-          ? {
-              ...currentCargo,
-              name: payload.name,
-              description: payload.description || null,
-              area
-            }
-          : currentCargo
-      )
+      replaceSortedById(previous, {
+        ...cargo,
+        name: payload.name,
+        description: payload.description || null,
+        area
+      })
     );
     session.setNotice(`Cargo ${payload.name} actualizado localmente.`);
   }
 
   function toggleCargoState(cargoId: number) {
-    if (!session.isRoot) return;
+    if (!session.canUpdateCargos) return;
 
     const cargo = cargosState.find((item) => item.id === cargoId);
     if (!cargo) return;
@@ -267,11 +257,7 @@ export function useAdminOrganization({
 
   const availableUserFormCargos = useMemo(
     () =>
-      cargosState.filter(
-        (cargo) =>
-          cargo.state &&
-          (!selectedGerenciaName || cargo.area.gerencia.name === selectedGerenciaName)
-      ),
+      filterCargosByGerencia(cargosState, selectedGerenciaName, true),
     [cargosState, selectedGerenciaName]
   );
 

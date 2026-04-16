@@ -10,7 +10,7 @@ import { useSidebarState } from "@/components/layout/sidebar/use-sidebar-state";
 import type { TopNavProps } from "@/components/layout/top-nav/types";
 
 export function TopNav({
-  canViewAdmin,
+  access,
   currentUser,
   pathname,
   loading,
@@ -21,12 +21,13 @@ export function TopNav({
   const menus = useMemo(
     () =>
       buildTopNavMenus({
-        canViewAdmin: Boolean(canViewAdmin),
+        access,
         hasUser: Boolean(currentUser),
+        pathname,
         loading,
         onRefresh
       }),
-    [canViewAdmin, currentUser, loading, onRefresh]
+    [access, currentUser, loading, onRefresh, pathname]
   );
   const primaryMenus = useMemo(
     () => menus.filter((menu) => menu.id !== "cuenta"),

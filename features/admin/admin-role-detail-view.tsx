@@ -20,7 +20,7 @@ import type { RoleCatalogFormValues } from "@/features/admin/roles/types";
 import { useFeedback } from "@/providers/feedback-provider";
 
 const permissionColumns = (
-  canManageRoles: boolean,
+  canUpdateRoles: boolean,
   roleId: number,
   onUnassign: (roleId: number, permissionId: number) => Promise<boolean>
 ): DataTableColumn<AdminPermission>[] => [
@@ -54,7 +54,7 @@ const permissionColumns = (
     header: "Accion",
     className: "text-right",
     cell: (permission) =>
-      canManageRoles ? (
+      canUpdateRoles ? (
         <button
           type="button"
           onClick={() => void onUnassign(roleId, permission.id)}
@@ -71,7 +71,7 @@ const permissionColumns = (
 export function AdminRoleDetailView({ roleId }: { roleId: number }) {
   const feedback = useFeedback();
   const {
-    canManageRoles,
+    canUpdateRoles,
     createPermissionForRole,
     getPermissionsByRoleId,
     getRoleById,
@@ -176,7 +176,7 @@ export function AdminRoleDetailView({ roleId }: { roleId: number }) {
           >
             Volver al listado
           </Link>
-          {canManageRoles ? (
+          {canUpdateRoles ? (
             <button
               type="button"
               onClick={() => {
@@ -191,7 +191,7 @@ export function AdminRoleDetailView({ roleId }: { roleId: number }) {
               Editar rol
             </button>
           ) : null}
-          {canManageRoles ? (
+          {canUpdateRoles ? (
             <button
               type="button"
               onClick={async () => {
@@ -237,8 +237,9 @@ export function AdminRoleDetailView({ roleId }: { roleId: number }) {
         right={<PillBadge label={`${permissions.length} permisos`} />}
       >
         <DataTable
+          loading={!permissionsLoaded}
           columns={permissionColumns(
-            canManageRoles,
+            canUpdateRoles,
             role.id,
             handleUnassignPermission
           )}
@@ -250,7 +251,7 @@ export function AdminRoleDetailView({ roleId }: { roleId: number }) {
           emptyMessage="No hay permisos para los filtros seleccionados."
         />
 
-        {canManageRoles ? (
+        {canUpdateRoles ? (
           <form
             onSubmit={(event) => {
               event.preventDefault();
@@ -310,9 +311,7 @@ export function AdminRoleDetailView({ roleId }: { roleId: number }) {
           </form>
         ) : (
           <div className="mt-6 rounded-2xl border border-brand-primary/10 bg-brand-primary/[0.03] p-4 text-sm text-brand-gray">
-            {!session.isRoot ? (
-              "El backend expone la mutacion de permisos por rol solo para usuarios ROOT."
-            ) : !permissionsLoaded ? (
+            {!permissionsLoaded ? (
               "Cargando permisos reales del rol..."
             ) : permissions.length ? (
               "Los permisos mostrados vienen del backend en modo solo lectura."

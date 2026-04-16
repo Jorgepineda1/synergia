@@ -48,7 +48,7 @@ export function SidebarAccountPanel({
       </button>
 
       {open ? (
-        <div className="mt-4 grid gap-3 rounded-[1.75rem] border border-black/5 bg-white p-3 shadow-[0_22px_50px_-36px_rgba(14,17,22,0.35)]">
+        <div className="mt-4 grid max-h-[min(44vh,360px)] gap-3 overflow-y-auto rounded-[1.75rem] border border-black/5 bg-white p-3 shadow-[0_22px_50px_-36px_rgba(14,17,22,0.35)]">
           <div className="rounded-2xl border border-black/5 bg-[#f8fafb] p-4">
             <p className="text-xs font-semibold uppercase tracking-[0.24em] text-brand-gray">
               Perfil

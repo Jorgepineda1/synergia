@@ -24,7 +24,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     }
 
     return getSessionRedirectPath(pathname, session);
-  }, [pathname, session.booting, session.canViewAdmin, session.isAuthenticated]);
+  }, [
+    pathname,
+    session,
+    session.booting,
+    session.canViewAdmin,
+    session.canViewHr,
+    session.canViewAreaOperator,
+    session.isAuthenticated
+  ]);
 
   useEffect(() => {
     if (!redirectPath || redirectPath === pathname) return;
@@ -56,7 +64,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   if (redirectPath && redirectPath !== pathname) {
     return (
       <main className="flex min-h-0 flex-1 items-center justify-center overflow-hidden px-4 py-8 sm:px-6">
-        <div className="rounded-[2rem] border border-white/80 bg-white/90 px-8 py-10 shadow-[0_25px_80px_-55px_rgba(14,17,22,0.55)] backdrop-blur">
+        <div className="surface-card rounded-[2rem] border px-8 py-10 backdrop-blur">
           <h1 className="text-2xl font-semibold text-ink">Redirigiendo...</h1>
         </div>
       </main>
@@ -75,7 +83,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <main className="min-h-0 flex-1 overflow-hidden text-ink">
       <div className="mx-auto flex h-full w-full max-w-[1600px] gap-3 overflow-hidden px-3 py-3 sm:px-5 sm:py-4 lg:gap-6 lg:px-8">
         <TopNav
-          canViewAdmin={session.canViewAdmin}
+          access={{
+            canViewAdmin: session.canViewAdmin,
+            canViewHr: session.canViewHr,
+            canViewAreaOperator: session.canViewAreaOperator
+          }}
           currentUser={session.currentUser}
           pathname={pathname}
           loading={session.loading}

@@ -13,14 +13,18 @@ export function useAdminModuleState(): AdminModuleContextValue {
   const feedback = useFeedback();
   const session = useAuthSessionContext();
   const {
+    loading: dataLoading,
     roles,
     cargos,
     users,
+    employees,
     load,
     clear,
     createRole,
     createUser,
-    updateUser
+    updateUser,
+    updateEmployee,
+    deactivateEmployee
   } = useAdminData();
 
   const { dataReady } = useAdminBootstrap({
@@ -40,6 +44,7 @@ export function useAdminModuleState(): AdminModuleContextValue {
     selectUserFormGerencia
   } = useAdminForms({
     session,
+    roles,
     createRole,
     createUser
   });
@@ -88,9 +93,9 @@ export function useAdminModuleState(): AdminModuleContextValue {
 
   async function handleUpdateUser(
     userId: number,
-    payload: { email?: string; full_name?: string; role_id?: number | null }
+    payload: import("@/lib/services/admin").UpdateUserPayload
   ) {
-    if (!session.authHeader || !session.canManageUsers) return;
+    if (!session.authHeader || !session.canUpdateUsers) return;
 
     session.setError(null);
     session.setNotice(null);
@@ -112,13 +117,93 @@ export function useAdminModuleState(): AdminModuleContextValue {
     }
   }
 
+  async function handleUpdateEmployee(
+    employeeId: number,
+    payload: import("@/lib/types/employee").EmployeeUpdatePayload
+  ) {
+    if (!session.authHeader || !session.canUpdateEmployees) return;
+
+    session.setError(null);
+    session.setNotice(null);
+
+    try {
+      await feedback.withLoading(
+        {
+          title: payload.state ? "Activando empleado" : "Actualizando empleado",
+          description: "Estamos sincronizando el estado del empleado."
+        },
+        () => updateEmployee(session.authHeader!, employeeId, payload)
+      );
+      session.setNotice(payload.state ? "Empleado activado." : "Empleado actualizado.");
+    } catch (err) {
+      session.setError(
+        err instanceof Error ? err.message : "No se pudo actualizar el empleado"
+      );
+      throw err;
+    }
+  }
+
+  async function handleDeactivateEmployee(
+    employee: import("@/lib/types/employee").Employee
+  ) {
+    if (!session.authHeader || !session.canDeleteEmployees) return;
+
+    session.setError(null);
+    session.setNotice(null);
+
+    try {
+      await feedback.withLoading(
+        {
+          title: "Desactivando empleado",
+          description: "Estamos actualizando el estado del empleado."
+        },
+        () => deactivateEmployee(session.authHeader!, employee.id)
+      );
+      session.setNotice(`Empleado ${employee.nombre} desactivado.`);
+    } catch (err) {
+      session.setError(
+        err instanceof Error ? err.message : "No se pudo desactivar el empleado"
+      );
+      throw err;
+    }
+  }
+
   return {
     areas,
     cargos: cargosState,
-    canManage: session.isRoot,
-    canManageOrganization: session.isRoot && session.canManageOrganization,
-    canManageRoles: session.isRoot && session.canManageRoles,
-    canManageUsers: session.isRoot && session.canManageUsers,
+    employees,
+    canManage:
+      session.canCreateRoles ||
+      session.canUpdateRoles ||
+      session.canCreatePermissions ||
+      session.canUpdatePermissions ||
+      session.canCreateUsers ||
+      session.canUpdateUsers ||
+      session.canCreateGerencias ||
+      session.canUpdateGerencias ||
+      session.canCreateAreas ||
+      session.canUpdateAreas ||
+      session.canCreateCargos ||
+      session.canUpdateCargos ||
+      session.canUpdateEmployees ||
+      session.canDeleteEmployees,
+    canCreateRoles: session.canCreateRoles,
+    canUpdateRoles: session.canUpdateRoles,
+    canCreatePermissions: session.canCreatePermissions,
+    canUpdatePermissions: session.canUpdatePermissions,
+    canCreateUsers: session.canCreateUsers,
+    canUpdateUsers: session.canUpdateUsers,
+    canUpdateEmployees: session.canUpdateEmployees,
+    canDeleteEmployees: session.canDeleteEmployees,
+    canCreateGerencias: session.canCreateGerencias,
+    canUpdateGerencias: session.canUpdateGerencias,
+    canCreateAreas: session.canCreateAreas,
+    canUpdateAreas: session.canUpdateAreas,
+    canCreateCargos: session.canCreateCargos,
+    canUpdateCargos: session.canUpdateCargos,
+    canManageOrganization: session.canManageOrganization,
+    canManageRoles: session.canManageRoles,
+    canManageUsers: session.canManageUsers,
     createArea,
     createCargo,
     createGerencia,
@@ -136,9 +221,12 @@ export function useAdminModuleState(): AdminModuleContextValue {
     getRoleById,
     handleCreateRole,
     handleCreateUser,
+    handleDeactivateEmployee,
+    handleUpdateEmployee,
     handleUpdateUser,
     isRoot: session.isRoot,
     loading: session.loading,
+    dataLoading,
     permissionsLoaded,
     roleForm,
     gerencias,

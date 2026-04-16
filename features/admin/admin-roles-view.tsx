@@ -26,8 +26,11 @@ import { useFeedback } from "@/providers/feedback-provider";
 export function AdminRolesView() {
   const feedback = useFeedback();
   const {
-    canManageRoles,
+    canCreatePermissions,
+    canCreateRoles,
+    canUpdatePermissions,
     createPermissionCatalog,
+    dataLoading,
     handleCreateRole,
     permissions,
     roleForm,
@@ -57,6 +60,7 @@ export function AdminRolesView() {
       {
         id: "id",
         header: "ID",
+        hideOnMobile: true,
         cell: (role) => <span className="text-black/65">{role.id}</span>
       },
       {
@@ -136,46 +140,50 @@ export function AdminRolesView() {
         className: "text-right",
         cell: (permission) => (
           <div className="flex justify-end gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                setPermissionForm({
-                  name: permission.name,
-                  description: permission.description ?? ""
-                });
-                setPermissionModal({ mode: "edit", permissionId: permission.id });
-              }}
-              className="rounded-xl border border-brand-primary/20 bg-white px-3 py-2 text-sm font-semibold text-brand-primary transition hover:border-brand-primary/30 hover:bg-brand-primary/6"
-            >
-              Editar
-            </button>
-            <button
-              type="button"
-              onClick={async () => {
-                const confirmed = await feedback.confirm({
-                  variant: permission.state ? "danger" : "primary",
-                  title: permission.state ? "Desactivar permiso" : "Activar permiso",
-                  description: `Se ${permission.state ? "desactivara" : "activara"} el permiso ${permission.name}.`,
-                  confirmLabel: permission.state ? "Desactivar" : "Activar"
-                });
+            {canUpdatePermissions ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setPermissionForm({
+                    name: permission.name,
+                    description: permission.description ?? ""
+                  });
+                  setPermissionModal({ mode: "edit", permissionId: permission.id });
+                }}
+                className="rounded-xl border border-brand-primary/20 bg-white px-3 py-2 text-sm font-semibold text-brand-primary transition hover:border-brand-primary/30 hover:bg-brand-primary/6"
+              >
+                Editar
+              </button>
+            ) : null}
+            {canUpdatePermissions ? (
+              <button
+                type="button"
+                onClick={async () => {
+                  const confirmed = await feedback.confirm({
+                    variant: permission.state ? "danger" : "primary",
+                    title: permission.state ? "Desactivar permiso" : "Activar permiso",
+                    description: `Se ${permission.state ? "desactivara" : "activara"} el permiso ${permission.name}.`,
+                    confirmLabel: permission.state ? "Desactivar" : "Activar"
+                  });
 
-                if (!confirmed) return;
+                  if (!confirmed) return;
 
-                await togglePermissionState(permission.id);
-              }}
-              className={`rounded-xl px-3 py-2 text-sm font-semibold transition ${
-                permission.state
-                  ? "border border-danger/20 bg-white text-danger hover:border-danger/30 hover:bg-danger/6"
-                  : "border border-emerald-200 bg-white text-emerald-700 hover:border-emerald-300 hover:bg-emerald-50"
-              }`}
-            >
-              {permission.state ? "Desactivar" : "Activar"}
-            </button>
+                  await togglePermissionState(permission.id);
+                }}
+                className={`rounded-xl px-3 py-2 text-sm font-semibold transition ${
+                  permission.state
+                    ? "border border-danger/20 bg-white text-danger hover:border-danger/30 hover:bg-danger/6"
+                    : "border border-emerald-200 bg-white text-emerald-700 hover:border-emerald-300 hover:bg-emerald-50"
+                }`}
+              >
+                {permission.state ? "Desactivar" : "Activar"}
+              </button>
+            ) : null}
           </div>
         )
       }
     ],
-    [feedback, togglePermissionState]
+    [canUpdatePermissions, feedback, togglePermissionState]
   );
 
   async function handlePermissionModalSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -225,7 +233,7 @@ export function AdminRolesView() {
           right={
             <div className="flex items-center gap-3">
               <PillBadge label={`${roles.length} roles disponibles`} />
-              {canManageRoles ? (
+              {canCreateRoles ? (
                 <button
                   type="button"
                   onClick={() => {
@@ -241,6 +249,7 @@ export function AdminRolesView() {
           }
         >
           <DataTable
+            loading={dataLoading}
             columns={roleColumns}
             rows={roles}
             rowKey={(role) => role.id}
@@ -258,7 +267,7 @@ export function AdminRolesView() {
           right={
             <div className="flex items-center gap-3">
               <PillBadge label={`${permissions.length} permisos disponibles`} />
-              {canManageRoles ? (
+              {canCreatePermissions ? (
                 <button
                   type="button"
                   onClick={() => {
@@ -274,6 +283,7 @@ export function AdminRolesView() {
           }
         >
           <DataTable
+            loading={dataLoading}
             columns={permissionColumns}
             rows={permissions}
             rowKey={(permission) => permission.id}

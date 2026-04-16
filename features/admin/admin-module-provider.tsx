@@ -1,14 +1,14 @@
 "use client";
 
-import { createContext, useContext } from "react";
-
+import { createRequiredContext } from "@/components/providers/create-required-context";
 import { useAdminModuleState } from "@/features/admin/module/use-admin-module-state";
 import type {
   AdminModuleContextValue,
   AdminPermission
 } from "@/features/admin/module/types";
 
-const AdminModuleContext = createContext<AdminModuleContextValue | null>(null);
+const [AdminModuleContextProvider, useAdminModuleContext] =
+  createRequiredContext<AdminModuleContextValue>("AdminModuleContext");
 
 export function AdminModuleProvider({
   children
@@ -17,21 +17,8 @@ export function AdminModuleProvider({
 }) {
   const value = useAdminModuleState();
 
-  return (
-    <AdminModuleContext.Provider value={value}>
-      {children}
-    </AdminModuleContext.Provider>
-  );
+  return <AdminModuleContextProvider value={value}>{children}</AdminModuleContextProvider>;
 }
 
-export function useAdminModuleContext() {
-  const context = useContext(AdminModuleContext);
-
-  if (!context) {
-    throw new Error("useAdminModuleContext must be used within AdminModuleProvider");
-  }
-
-  return context;
-}
-
+export { useAdminModuleContext };
 export type { AdminPermission };

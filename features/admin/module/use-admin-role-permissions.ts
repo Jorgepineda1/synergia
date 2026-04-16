@@ -37,7 +37,7 @@ export function useAdminRolePermissions({
   const [permissionsLoaded, setPermissionsLoaded] = useState(false);
 
   useEffect(() => {
-    if (!session.authHeader || !session.isRoot) return;
+    if (!session.authHeader || !session.canReadPermissions) return;
 
     let cancelled = false;
 
@@ -56,11 +56,11 @@ export function useAdminRolePermissions({
     return () => {
       cancelled = true;
     };
-  }, [session, session.authHeader, session.isRoot]);
+  }, [session, session.authHeader, session.canReadPermissions]);
 
   useEffect(() => {
-    if (!session.authHeader || !session.isRoot || !roles.length) {
-      setPermissionsLoaded(!session.isRoot);
+    if (!session.authHeader || !session.canReadRoles || !roles.length) {
+      setPermissionsLoaded(!session.canReadRoles);
       return;
     }
 
@@ -106,7 +106,7 @@ export function useAdminRolePermissions({
     return () => {
       cancelled = true;
     };
-  }, [rolePermissions, roles, session, session.authHeader, session.isRoot]);
+  }, [rolePermissions, roles, session, session.authHeader, session.canReadRoles]);
 
   function getPermissionsByRoleId(roleId: number) {
     return rolePermissions[roleId] ?? [];
@@ -123,7 +123,7 @@ export function useAdminRolePermissions({
   }
 
   async function persistRolePermissions(roleId: number, permissionIds: number[]) {
-    if (!session.authHeader || !session.isRoot) return;
+    if (!session.authHeader || !session.canUpdateRoles) return;
 
     await updateRole(session.authHeader, roleId, {
       permission_ids: permissionIds
@@ -140,7 +140,9 @@ export function useAdminRolePermissions({
     roleId: number,
     payload: PermissionFormState
   ) {
-    if (!session.authHeader || !session.isRoot) return false;
+    if (!session.authHeader || (!session.canUpdateRoles && !session.canCreatePermissions)) {
+      return false;
+    }
 
     session.setError(null);
     session.setNotice(null);
@@ -151,6 +153,10 @@ export function useAdminRolePermissions({
       let permissionId = payload.selectedPermissionId;
 
       if (!permissionId) {
+        if (!session.canCreatePermissions) {
+          session.setError("Tu usuario no tiene permisos para crear permisos.");
+          return false;
+        }
         const created = await createPermissionService(session.authHeader, {
           name: payload.name,
           description: payload.description || null
@@ -184,7 +190,7 @@ export function useAdminRolePermissions({
   }
 
   async function unassignPermissionFromRole(roleId: number, permissionId: number) {
-    if (!session.authHeader || !session.isRoot) return false;
+    if (!session.authHeader || !session.canUpdateRoles) return false;
 
     session.setError(null);
     session.setNotice(null);
@@ -214,7 +220,7 @@ export function useAdminRolePermissions({
   }
 
   async function toggleRoleState(roleId: number) {
-    if (!session.authHeader || !session.isRoot) return;
+    if (!session.authHeader || !session.canUpdateRoles) return;
 
     session.setError(null);
     session.setNotice(null);
@@ -249,7 +255,7 @@ export function useAdminRolePermissions({
     roleId: number,
     payload: { name: string; description: string }
   ) {
-    if (!session.authHeader || !session.isRoot) return false;
+    if (!session.authHeader || !session.canUpdateRoles) return false;
 
     session.setError(null);
     session.setNotice(null);
@@ -280,7 +286,7 @@ export function useAdminRolePermissions({
   }
 
   async function createPermissionCatalog(payload: PermissionCatalogFormState) {
-    if (!session.authHeader || !session.isRoot) return false;
+    if (!session.authHeader || !session.canCreatePermissions) return false;
 
     session.setError(null);
     session.setNotice(null);
@@ -315,7 +321,7 @@ export function useAdminRolePermissions({
     permissionId: number,
     payload: { name: string; description: string }
   ) {
-    if (!session.authHeader || !session.isRoot) return false;
+    if (!session.authHeader || !session.canUpdatePermissions) return false;
 
     session.setError(null);
     session.setNotice(null);
@@ -360,7 +366,7 @@ export function useAdminRolePermissions({
   }
 
   async function togglePermissionState(permissionId: number) {
-    if (!session.authHeader || !session.isRoot) return;
+    if (!session.authHeader || !session.canUpdatePermissions) return;
 
     const permission = allPermissions.find((item) => item.id === permissionId);
     if (!permission) return;

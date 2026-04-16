@@ -1,11 +1,11 @@
 "use client";
 
-import { createContext, useContext } from "react";
-
+import { createRequiredContext } from "@/components/providers/create-required-context";
 import { useAuthSession } from "@/hooks/use-auth-session";
 import type { AuthSessionContextValue } from "@/lib/auth/session-types";
 
-const AuthSessionContext = createContext<AuthSessionContextValue | null>(null);
+const [AuthSessionContextProvider, useAuthSessionContext] =
+  createRequiredContext<AuthSessionContextValue>("AuthSessionContext");
 
 export function AuthSessionProvider({
   children
@@ -14,18 +14,7 @@ export function AuthSessionProvider({
 }) {
   const session = useAuthSession();
 
-  return (
-    <AuthSessionContext.Provider value={session}>
-      {children}
-    </AuthSessionContext.Provider>
-  );
+  return <AuthSessionContextProvider value={session}>{children}</AuthSessionContextProvider>;
 }
 
-export function useAuthSessionContext() {
-  const context = useContext(AuthSessionContext);
-  if (!context) {
-    throw new Error("useAuthSessionContext must be used within AuthSessionProvider");
-  }
-
-  return context;
-}
+export { useAuthSessionContext };

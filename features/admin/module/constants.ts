@@ -11,7 +11,12 @@ export const defaultUserFormState: UserFormState = {
   fullName: "",
   password: "",
   isActive: true,
+  employmentMode: "existing",
+  empleadoId: "",
   gerenciaName: "",
   roleId: null,
-  cargoId: ""
+  cargoId: "",
+  tipoDocumento: "Cédula de Ciudadanía",
+  numeroDocumento: "",
+  jefeId: ""
 };

@@ -10,7 +10,7 @@ export function useDataTable<T>({
   search,
   initialPageSize = 5
 }: {
-  rows: T[];
+  rows?: T[] | null;
   filters?: TableFilterConfig<T>[];
   search?: TableSearchConfig<T>;
   initialPageSize?: number;
@@ -20,8 +20,10 @@ export function useDataTable<T>({
   const [pageSize, setPageSize] = useState(initialPageSize);
   const [filterValues, setFilterValues] = useState<Record<string, string | boolean>>({});
 
+  const safeRows = rows ?? [];
+
   const filteredRows = useMemo(() => {
-    return rows.filter((row) => {
+    return safeRows.filter((row) => {
       if (search && query.trim()) {
         if (!search.matches(row, query.trim().toLowerCase())) {
           return false;
@@ -45,7 +47,7 @@ export function useDataTable<T>({
 
       return true;
     });
-  }, [filterValues, filters, query, rows, search]);
+  }, [filterValues, filters, query, safeRows, search]);
 
   const totalPages = Math.max(1, Math.ceil(filteredRows.length / pageSize));
 

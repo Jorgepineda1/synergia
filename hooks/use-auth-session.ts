@@ -163,6 +163,20 @@ export function useAuthSession(): AuthSessionContextValue {
     [snapshot.authHeader, snapshot.currentUser, snapshot.permissions]
   );
 
+  // Debug log
+  useEffect(() => {
+    if (snapshot.currentUser) {
+      console.log("[AUTH SESSION] User:", {
+        username: snapshot.currentUser.username,
+        role: snapshot.currentUser.role?.name,
+        permissions: snapshot.permissions.map(p => p.name),
+        canViewAreaOperator: access.canViewAreaOperator,
+        canViewHr: access.canViewHr,
+        canViewAdmin: access.canViewAdmin
+      });
+    }
+  }, [snapshot.currentUser, snapshot.permissions, access]);
+
   return useMemo(
     () => ({
       ...snapshot,

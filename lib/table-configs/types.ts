@@ -14,7 +14,8 @@ export type TableSelectFilterConfig<T> = {
   type: "select";
   placeholder?: string;
   getValue: (row: T) => string | null | undefined;
-  getOptions: (rows: T[]) => TableFilterOption[];
+  getOptions?: (rows: T[]) => TableFilterOption[];
+  options?: TableFilterOption[];
 };
 
 export type TableBooleanFilterConfig<T> = {

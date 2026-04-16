@@ -57,7 +57,7 @@ export function DesktopSidebar({
         </div>
 
         <div
-          className={`absolute inset-y-0 left-0 z-10 w-[320px] transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform ${
+          className={`absolute inset-y-0 left-0 z-20 w-[320px] transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform ${
             collapsed
               ? "-translate-x-5 opacity-0 pointer-events-none"
               : "translate-x-0 opacity-100"

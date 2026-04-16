@@ -1,47 +1,151 @@
 import type { NavMenu } from "@/components/layout/top-nav/types";
 
+type MenuContext = {
+  access: {
+    canViewAdmin: boolean;
+    canViewHr: boolean;
+    canViewAreaOperator: boolean;
+  };
+  hasUser: boolean;
+  pathname?: string;
+  loading?: boolean;
+  onRefresh?: () => void;
+};
+
+type MenuDefinition = {
+  id: string;
+  label: string;
+  isVisible: (context: MenuContext) => boolean;
+  items: (context: MenuContext) => NavMenu["items"];
+};
+
+const PRIMARY_MENU_DEFINITIONS: MenuDefinition[] = [
+  {
+    id: "admin",
+    label: "Administracion",
+    isVisible: ({ access }) => access.canViewAdmin,
+    items: () => [
+      {
+        href: "/admin",
+        label: "Inicio",
+        description: "Resumen de sesion e integracion"
+      },
+      {
+        href: "/admin/roles",
+        label: "Roles y permisos",
+        description: "Catalogo, detalle y permisos"
+      },
+      {
+        href: "/admin/usuarios",
+        label: "Usuarios",
+        description: "Altas y gestion operativa"
+      },
+      {
+        href: "/admin/empleados",
+        label: "Gestion de empleados",
+        description: "Vista administrativa, inactivos y reactivacion"
+      },
+      {
+        href: "/admin/estructura",
+        label: "Gerencias, areas y cargos",
+        description: "Estructura organizacional"
+      }
+    ]
+  },
+  {
+    id: "rrhh",
+    label: "RRHH",
+    isVisible: ({ access }) => access.canViewHr,
+    items: () => [
+      {
+        href: "/rrhh",
+        label: "Empleados",
+        description: "Altas, consulta y operacion de talento humano"
+      },
+      {
+        href: "/rrhh/procesos-ingreso",
+        label: "Procesos de ingreso",
+        description: "Registro de onboarding para nuevos colaboradores"
+      }
+    ]
+  },
+  {
+    id: "area-operator",
+    label: "Operador de Área",
+    isVisible: ({ access }) => access.canViewAreaOperator,
+    items: () => [
+      {
+        href: "/area-operator",
+        label: "Dashboard",
+        description: "Resumen y accesos rapidos del operador"
+      },
+      {
+        href: "/area-operator/empleados",
+        label: "Empleados",
+        description: "Gestion de empleados de tu area"
+      },
+      {
+        href: "/area-operator/solicitudes",
+        label: "Solicitudes",
+        description: "Ver solicitudes de tu area"
+      },
+      {
+        href: "/area-operator/activos",
+        label: "Asignar activos",
+        description: "Asignar activos a empleados del area"
+      },
+      {
+        href: "/area-operator/onboarding",
+        label: "Onboarding",
+        description: "Seguimiento de procesos de onboarding"
+      }
+    ]
+  }
+];
+
+function getActiveModuleId(pathname?: string) {
+  if (!pathname) return null;
+  if (pathname.startsWith("/admin")) return "admin";
+  if (pathname.startsWith("/rrhh")) return "rrhh";
+  if (pathname.startsWith("/area-operator")) return "area-operator";
+  return null;
+}
+
 export function buildTopNavMenus({
-  canViewAdmin,
+  access,
   hasUser,
+  pathname,
   loading,
   onRefresh
 }: {
-  canViewAdmin: boolean;
+  access: MenuContext["access"];
   hasUser: boolean;
+  pathname?: string;
   loading?: boolean;
   onRefresh?: () => void;
 }): NavMenu[] {
   if (!hasUser) return [];
 
+  const context: MenuContext = {
+    access,
+    hasUser,
+    pathname,
+    loading,
+    onRefresh
+  };
+
+  const activeModuleId = getActiveModuleId(pathname);
+
   return [
-    ...(canViewAdmin
-      ? [{
-      id: "admin",
-      label: "Administracion",
-      items: [
-        {
-          href: "/admin",
-          label: "Inicio",
-          description: "Resumen de sesion e integracion"
-        },
-        {
-          href: "/admin/roles",
-          label: "Roles y permisos",
-          description: "Catalogo, detalle y permisos"
-        },
-        {
-          href: "/admin/usuarios",
-          label: "Usuarios",
-          description: "Altas y gestion operativa"
-        },
-        {
-          href: "/admin/estructura",
-          label: "Gerencias, areas y cargos",
-          description: "Estructura organizacional"
-        }
-      ]
-    }]
-      : []),
+    ...PRIMARY_MENU_DEFINITIONS.filter(
+      (menu) =>
+        menu.isVisible(context) &&
+        (!activeModuleId || menu.id === activeModuleId)
+    ).map((menu) => ({
+      id: menu.id,
+      label: menu.label,
+      items: menu.items(context)
+    })),
     {
       id: "cuenta",
       label: "Cuenta",

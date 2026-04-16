@@ -7,9 +7,11 @@ export function AdminUsersView() {
   const {
     availableUserFormCargos,
     cargos,
+    employees,
     gerencias,
     handleCreateUser,
     handleUpdateUser,
+    dataLoading,
     loading,
     roles,
     selectRole,
@@ -17,17 +19,22 @@ export function AdminUsersView() {
     setUserForm,
     userForm,
     users,
-    canManageUsers
+    canCreateUsers,
+    canUpdateUsers
   } = useAdminModuleContext();
 
   return (
     <UsersPanel
       users={users}
+      employees={employees}
       roles={roles}
       gerencias={gerencias}
+      cargos={cargos}
       availableCargos={availableUserFormCargos}
-      canManageUsers={canManageUsers}
+      canCreateUsers={canCreateUsers}
+      canUpdateUsers={canUpdateUsers}
       loading={loading}
+      dataLoading={dataLoading}
       userForm={userForm}
       setUserForm={setUserForm}
       onCreateUser={handleCreateUser}

@@ -30,6 +30,7 @@ export type UserRead = {
   full_name: string;
   is_active: boolean;
   state: boolean;
+  empleado_id: number | null;
   role: Role | null;
   cargo: Cargo | null;
 };

@@ -4,12 +4,12 @@ import type { DataTableColumn } from "@/components/ui/data-table";
 import type { UserRead } from "@/lib/types/user";
 
 type CreateUserColumnsParams = {
-  canManageUsers: boolean;
+  canUpdateUsers: boolean;
   onEditUser: (user: UserRead) => void;
 };
 
 export function createUserColumns({
-  canManageUsers,
+  canUpdateUsers,
   onEditUser
 }: CreateUserColumnsParams): DataTableColumn<UserRead>[] {
   const columns: DataTableColumn<UserRead>[] = [
@@ -40,6 +40,7 @@ export function createUserColumns({
     {
       id: "estructura",
       header: "Estructura",
+      mobileHeader: "Estruct.",
       cell: (user) => (
         <div className="text-sm text-brand-gray">
           <p>{user.cargo?.area.gerencia.name ?? "Sin gerencia"}</p>
@@ -65,7 +66,7 @@ export function createUserColumns({
     }
   ];
 
-  if (!canManageUsers) {
+  if (!canUpdateUsers) {
     return columns;
   }
 

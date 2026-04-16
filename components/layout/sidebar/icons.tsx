@@ -59,8 +59,14 @@ export function getMenuItemIcon(item: MenuItem) {
       return <MaterialSymbol name="admin_panel_settings" />;
     case "/admin/usuarios":
       return <MaterialSymbol name="groups" />;
+    case "/admin/empleados":
+      return <MaterialSymbol name="badge" />;
     case "/admin/estructura":
       return <MaterialSymbol name="account_tree" />;
+    case "/rrhh":
+      return <MaterialSymbol name="badge" />;
+    case "/rrhh/procesos-ingreso":
+      return <MaterialSymbol name="person_add" />;
     case "/profile":
       return <UserIcon />;
     default:

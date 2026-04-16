@@ -12,11 +12,15 @@ import { usersFiltersConfig, usersSearchConfig } from "@/lib/table-configs/admin
 
 export function UsersPanel({
   users,
+  employees,
   roles,
   gerencias,
+  cargos,
   availableCargos,
-  canManageUsers,
+  canCreateUsers,
+  canUpdateUsers,
   loading,
+  dataLoading,
   userForm,
   setUserForm,
   onCreateUser,
@@ -24,17 +28,20 @@ export function UsersPanel({
   onSelectRole,
   onSelectGerencia
 }: UsersPanelProps) {
-  const userEditor = useUserEditor(users, onUpdateUser);
+  const userEditor = useUserEditor(users, roles, onUpdateUser);
   const userColumns = createUserColumns({
-    canManageUsers,
+    canUpdateUsers,
     onEditUser: userEditor.openEditor
   });
 
   return (
     <Panel title="Usuarios" right={<PillBadge label={`${users.length} registros`} />}>
-      {canManageUsers && userEditor.selectedUser ? (
+      {canUpdateUsers && userEditor.selectedUser ? (
         <EditUserForm
           selectedUser={userEditor.selectedUser}
+          employees={employees}
+          gerencias={gerencias}
+          cargos={cargos}
           roles={roles}
           form={userEditor.form}
           updating={userEditor.updating}
@@ -47,6 +54,7 @@ export function UsersPanel({
       ) : null}
 
       <DataTable
+        loading={dataLoading}
         columns={userColumns}
         rows={users}
         rowKey={(user) => user.id}
@@ -56,9 +64,11 @@ export function UsersPanel({
         emptyMessage="No hay usuarios para los filtros seleccionados."
       />
 
-      {canManageUsers ? (
+      {canCreateUsers ? (
         <CreateUserForm
           availableCargos={availableCargos}
+          cargos={cargos}
+          employees={employees}
           gerencias={gerencias}
           loading={loading}
           onCreateUser={onCreateUser}

@@ -30,11 +30,11 @@ export function ModalSurface({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[120] flex items-center justify-center bg-[rgba(11,30,46,0.22)] px-4 py-6 backdrop-blur-[6px]"
+      className="fixed inset-0 z-[120] flex items-center justify-center bg-[color:var(--overlay)] px-4 py-6 backdrop-blur-[6px]"
       onClick={() => onBackdropClick?.()}
     >
       <div
-        className={`w-full max-w-lg rounded-[2rem] border border-white/80 bg-white/92 p-6 shadow-[0_30px_100px_-55px_rgba(14,17,22,0.6)] backdrop-blur ${className}`}
+        className={`surface-card-strong max-h-[calc(100vh-3rem)] w-full max-w-lg overflow-y-auto rounded-[2rem] border p-6 backdrop-blur ${className}`}
         onClick={(event) => event.stopPropagation()}
       >
         {children}
