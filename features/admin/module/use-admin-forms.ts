@@ -141,8 +141,11 @@ export function useAdminForms({
       setUserForm(defaultUserFormState);
       session.setNotice(`Usuario ${created.username} creado.`);
     } catch (err) {
+      const message = err instanceof Error ? err.message : "No se pudo crear el usuario";
       session.setError(
-        err instanceof Error ? err.message : "No se pudo crear el usuario"
+        message.includes("operador asignado") || message.includes("409")
+          ? "El area ya tiene un operador asignado. Solo puede existir un OPERADOR_AREA activo por area."
+          : message
       );
     }
   }

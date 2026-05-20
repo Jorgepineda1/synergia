@@ -1,6 +1,7 @@
 import { apiFetch } from "@/lib/http";
 import type { CreateOnboardingProcessPayload, OnboardingProcess } from "@/lib/types/onboarding-process";
 import type { Page } from "@/lib/types/pagination";
+import type { Solicitud } from "@/lib/types/solicitud";
 import type {
   Employee,
   EmployeePayload,
@@ -65,6 +66,17 @@ export function createOnboardingProcess(
       method: "POST",
       body: JSON.stringify(payload)
     },
+    authHeader
+  );
+}
+
+export function listOnboardingProcessRequests(
+  authHeader: string,
+  procesoId: number
+) {
+  return apiFetch<Page<Solicitud>>(
+    `/api/solicitudes/proceso/${procesoId}`,
+    undefined,
     authHeader
   );
 }

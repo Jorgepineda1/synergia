@@ -11,6 +11,7 @@ import {
   createOnboardingProcess as createOnboardingProcessService,
   createEmployee as createEmployeeService,
   deleteEmployee as deleteEmployeeService,
+  listOnboardingProcessRequests as listOnboardingProcessRequestsService,
   listEmployees,
   updateEmployee as updateEmployeeService
 } from "@/lib/services/hr";
@@ -23,6 +24,7 @@ import type {
 import type {
   CreateOnboardingProcessPayload
 } from "@/lib/types/onboarding-process";
+import type { Solicitud } from "@/lib/types/solicitud";
 import type { Area } from "@/lib/types/user";
 
 export function useHrData() {
@@ -83,6 +85,14 @@ export function useHrData() {
     return created;
   }, []);
 
+  const listOnboardingProcessRequests = useCallback(async (
+    authHeader: string,
+    procesoId: number
+  ): Promise<Solicitud[]> => {
+    const response = await listOnboardingProcessRequestsService(authHeader, procesoId);
+    return response.items;
+  }, []);
+
   const clear = useCallback(() => {
     setEmployees([]);
     setCargos([]);
@@ -99,6 +109,7 @@ export function useHrData() {
     updateEmployee,
     deleteEmployee,
     createOnboardingProcess,
+    listOnboardingProcessRequests,
     clear
   };
 }

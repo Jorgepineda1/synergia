@@ -7,6 +7,7 @@ import { Panel } from "@/components/ui/panel";
 import { useHrModuleContext } from "@/features/rrhh/hr-module-provider";
 import { defaultOnboardingProcessFormState } from "@/features/rrhh/module/constants";
 import { DOCUMENT_TYPE_OPTIONS } from "@/lib/types/employee";
+import { labelSolicitudEstado } from "@/lib/types/solicitud";
 
 export function OnboardingProcessCreateView() {
   const {
@@ -18,6 +19,7 @@ export function OnboardingProcessCreateView() {
     loading,
     onboardingProcessForm,
     lastCreatedOnboardingProcess,
+    lastCreatedOnboardingRequests,
     setOnboardingProcessForm,
     handleCreateOnboardingProcess,
     selectOnboardingProcessArea
@@ -232,6 +234,52 @@ export function OnboardingProcessCreateView() {
           </form>
 
           <div className="grid gap-4">
+            {lastCreatedOnboardingProcess ? (
+              <div className="rounded-3xl border border-emerald-200 bg-emerald-50 p-5">
+                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-700">
+                  Último proceso creado
+                </p>
+                <h3 className="mt-2 text-lg font-semibold text-emerald-950">
+                  {lastCreatedOnboardingProcess.codigo_proceso}
+                </h3>
+                <p className="mt-1 text-sm text-emerald-800">
+                  {lastCreatedOnboardingProcess.empleado.nombre}
+                </p>
+
+                <div className="mt-4 grid gap-2">
+                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-700">
+                    Solicitudes generadas
+                  </p>
+                  {lastCreatedOnboardingRequests.length ? (
+                    lastCreatedOnboardingRequests.map((request) => (
+                      <div
+                        key={request.id}
+                        className="rounded-2xl border border-emerald-200 bg-white/70 p-3"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="text-sm font-semibold text-ink">
+                            {request.codigo}
+                          </span>
+                          <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-medium text-emerald-800">
+                            {labelSolicitudEstado(request.estado)}
+                          </span>
+                        </div>
+                        {request.fecha_limite ? (
+                          <p className="mt-1 text-xs text-brand-gray">
+                            Límite: {new Date(request.fecha_limite).toLocaleDateString()}
+                          </p>
+                        ) : null}
+                      </div>
+                    ))
+                  ) : (
+                    <p className="text-sm text-emerald-800">
+                      El proceso fue creado. No se recibieron solicitudes en la respuesta de consulta.
+                    </p>
+                  )}
+                </div>
+              </div>
+            ) : null}
+
             <div className="rounded-3xl border border-black/5 bg-sand/70 p-5">
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-primary">
                 Reglas aplicadas
@@ -241,6 +289,7 @@ export function OnboardingProcessCreateView() {
                 <li>Si no informas correo, el backend crea uno temporal.</li>
                 <li>Nombre, documento, area, cargo y fecha de ingreso son obligatorios.</li>
                 <li>El jefe inmediato se selecciona desde la estructura registrada.</li>
+                <li>Al guardar, el backend genera solicitudes por áreas operativas.</li>
               </ul>
             </div>
           </div>

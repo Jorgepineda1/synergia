@@ -1,29 +1,32 @@
 import { apiFetch } from "@/lib/http";
 import type { Page } from "@/lib/types/pagination";
 import type {
-  AreaOperatorEmployee,
-  AreaOperatorRequest,
-  SolicitudHistorial,
   AreaOperatorAsset,
+  AreaOperatorRequest,
+  AreaOperatorRequestItem,
+  SolicitudHistorial,
+  ActivoSolicitud,
   AssignAssetPayload,
-  AssignAssetResponse,
-  OnboardingProcess,
-  OnboardingUpdatePayload
+  AssignAssetResponse
 } from "@/lib/types/area-operator";
+import type { Employee } from "@/lib/types/employee";
+import type { OnboardingProcess } from "@/lib/types/onboarding-process";
+import type { Area } from "@/lib/types/user";
+import type { SolicitudEstadoPayload } from "@/lib/types/solicitud";
 
 // Empleados
 export function listAreaEmployees(authHeader: string, search?: string) {
   const searchParam = search ? `?search=${encodeURIComponent(search)}` : "";
-  return apiFetch<Page<AreaOperatorEmployee>>(
-    `/api/operador-area/empleados${searchParam}`,
+  return apiFetch<Page<Employee>>(
+    `/api/empleados/area${searchParam}`,
     undefined,
     authHeader
   );
 }
 
 export function getAreaEmployee(authHeader: string, empleadoId: number) {
-  return apiFetch<AreaOperatorEmployee>(
-    `/api/operador-area/empleados/${empleadoId}`,
+  return apiFetch<Employee>(
+    `/api/empleados/area/${empleadoId}`,
     undefined,
     authHeader
   );
@@ -41,7 +44,7 @@ export function listAreaRequests(
   const query = params.toString() ? `?${params.toString()}` : "";
   
   return apiFetch<Page<AreaOperatorRequest>>(
-    `/api/operador-area/solicitudes${query}`,
+    `/api/solicitudes/area${query}`,
     undefined,
     authHeader
   );
@@ -49,7 +52,15 @@ export function listAreaRequests(
 
 export function getAreaRequest(authHeader: string, solicitudId: number) {
   return apiFetch<AreaOperatorRequest>(
-    `/api/operador-area/solicitudes/${solicitudId}`,
+    `/api/solicitudes/area/${solicitudId}`,
+    undefined,
+    authHeader
+  );
+}
+
+export function listAreaRequestItems(authHeader: string, solicitudId: number) {
+  return apiFetch<AreaOperatorRequestItem[]>(
+    `/api/solicitudes/area/${solicitudId}/items`,
     undefined,
     authHeader
   );
@@ -57,8 +68,23 @@ export function getAreaRequest(authHeader: string, solicitudId: number) {
 
 export function listSolicitudHistorial(authHeader: string, solicitudId: number) {
   return apiFetch<SolicitudHistorial[]>(
-    `/api/operador-area/solicitudes/${solicitudId}/historial`,
+    `/api/solicitudes/area/${solicitudId}/historial`,
     undefined,
+    authHeader
+  );
+}
+
+export function updateAreaRequestState(
+  authHeader: string,
+  solicitudId: number,
+  payload: SolicitudEstadoPayload
+) {
+  return apiFetch<AreaOperatorRequest>(
+    `/api/solicitudes/area/${solicitudId}/estado`,
+    {
+      method: "PATCH",
+      body: JSON.stringify(payload)
+    },
     authHeader
   );
 }
@@ -66,8 +92,8 @@ export function listSolicitudHistorial(authHeader: string, solicitudId: number) 
 // Activos
 export function listAreaAssets(authHeader: string, estado?: string) {
   const query = estado ? `?estado=${encodeURIComponent(estado)}` : "";
-  return apiFetch<Page<AreaOperatorAsset>>(
-    `/api/operador-area/activos${query}`,
+  return apiFetch<Page<ActivoSolicitud>>(
+    `/api/activos/${query}`,
     undefined,
     authHeader
   );
@@ -75,7 +101,7 @@ export function listAreaAssets(authHeader: string, estado?: string) {
 
 export function getAreaAsset(authHeader: string, activoId: number) {
   return apiFetch<AreaOperatorAsset>(
-    `/api/operador-area/activos/${activoId}`,
+    `/api/activos/${activoId}`,
     undefined,
     authHeader
   );
@@ -86,9 +112,32 @@ export function assignActivos(
   payload: AssignAssetPayload
 ) {
   return apiFetch<AssignAssetResponse>(
-    "/api/operador-area/activos/asignar",
+    "/api/activos/asignar",
     {
       method: "POST",
+      body: JSON.stringify(payload)
+    },
+    authHeader
+  );
+}
+
+export function getActivoSolicitud(authHeader: string, activoSolicitudId: number) {
+  return apiFetch<ActivoSolicitud>(
+    `/api/activos/solicitud/${activoSolicitudId}`,
+    undefined,
+    authHeader
+  );
+}
+
+export function updateActivoSolicitud(
+  authHeader: string,
+  activoSolicitudId: number,
+  payload: { estado: string; fecha_devolucion?: string }
+) {
+  return apiFetch<{ message: string }>(
+    `/api/activos/solicitud/${activoSolicitudId}`,
+    {
+      method: "PUT",
       body: JSON.stringify(payload)
     },
     authHeader
@@ -99,31 +148,63 @@ export function assignActivos(
 export function listAreaOnboarding(authHeader: string, estado?: string) {
   const query = estado ? `?estado=${encodeURIComponent(estado)}` : "";
   return apiFetch<Page<OnboardingProcess>>(
-    `/api/operador-area/onboarding${query}`,
+    `/api/procesos-onboarding/area${query}`,
     undefined,
+    authHeader
+  );
+}
+
+export function listAreas(authHeader: string) {
+  return apiFetch<Page<Area>>("/api/areas/", undefined, authHeader);
+}
+
+export type CreateAreaRequestPayload = {
+  area_id: number;
+  descripcion?: string | null;
+  fecha_limite?: string | null;
+};
+
+export type CreateAreaRequestItemPayload = {
+  item_id: number;
+  cantidad_solicitada?: number;
+  fecha_limite?: string | null;
+  requiere_validacion_jefe?: boolean;
+  observaciones?: string | null;
+};
+
+export function createAreaRequest(
+  authHeader: string,
+  payload: CreateAreaRequestPayload
+) {
+  return apiFetch<AreaOperatorRequest>(
+    "/api/solicitudes/area",
+    {
+      method: "POST",
+      body: JSON.stringify(payload)
+    },
+    authHeader
+  );
+}
+
+export function addAreaRequestItem(
+  authHeader: string,
+  solicitudId: number,
+  payload: CreateAreaRequestItemPayload
+) {
+  return apiFetch<AreaOperatorRequestItem>(
+    `/api/solicitudes/area/${solicitudId}/items`,
+    {
+      method: "POST",
+      body: JSON.stringify(payload)
+    },
     authHeader
   );
 }
 
 export function getAreaOnboarding(authHeader: string, onboardingId: number) {
   return apiFetch<OnboardingProcess>(
-    `/api/operador-area/onboarding/${onboardingId}`,
+    `/api/procesos-onboarding/area/${onboardingId}`,
     undefined,
-    authHeader
-  );
-}
-
-export function updateAreaOnboarding(
-  authHeader: string,
-  onboardingId: number,
-  payload: OnboardingUpdatePayload
-) {
-  return apiFetch<OnboardingProcess>(
-    `/api/operador-area/onboarding/${onboardingId}`,
-    {
-      method: "PUT",
-      body: JSON.stringify(payload)
-    },
     authHeader
   );
 }
@@ -133,7 +214,7 @@ export function getEmployeeOnboarding(
   empleadoId: number
 ) {
   return apiFetch<OnboardingProcess | null>(
-    `/api/operador-area/empleados/${empleadoId}/onboarding`,
+    `/api/procesos-onboarding/empleados/${empleadoId}/activo`,
     undefined,
     authHeader
   );

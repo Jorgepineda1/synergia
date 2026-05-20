@@ -16,24 +16,30 @@ function StatCard({
   href: string;
 }) {
   return (
-    <Link href={href}>
-      <Panel className="hover:shadow-lg transition-shadow cursor-pointer h-full">
-        <div className="flex flex-col justify-between h-full">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-brand-accent">
-              {title}
-            </p>
-            <p className="text-4xl font-bold text-brand-primary mt-3">{value}</p>
-          </div>
-          <p className="text-sm text-brand-gray mt-4">{subtitle}</p>
+    <Link
+      href={href}
+      className="surface-card block h-full rounded-3xl border p-4 transition hover:border-brand-primary/35 hover:shadow-lg sm:p-5"
+    >
+      <div className="flex h-full flex-col justify-between">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-brand-accent">
+            {title}
+          </p>
+          <p className="mt-3 text-4xl font-bold text-brand-primary">{value}</p>
         </div>
-      </Panel>
+        <p className="mt-4 text-sm text-brand-gray">{subtitle}</p>
+      </div>
     </Link>
   );
 }
 
 export function AreaOperatorHomeView() {
-  const { employees, requests, onboarding, dashboardLoading } = useAreaOperatorModuleContext();
+  const {
+    employees,
+    requests,
+    onboarding,
+    dashboardData
+  } = useAreaOperatorModuleContext();
 
   const statsData = [
     {
@@ -55,10 +61,10 @@ export function AreaOperatorHomeView() {
       href: "/area-operator/onboarding"
     },
     {
-      title: "Activos",
-      value: Math.floor(Math.random() * 20),
-      subtitle: "Asignar activos",
-      href: "/area-operator/activos"
+      title: "Entregadas",
+      value: dashboardData?.solicitudesEntregadas ?? 0,
+      subtitle: "Solicitudes entregadas",
+      href: "/area-operator/solicitudes"
     }
   ];
 
@@ -108,7 +114,7 @@ export function AreaOperatorHomeView() {
                   </div>
                   <span className={`text-xs font-medium px-2 py-1 rounded capitalize ${
                     req.estado === "pendiente" ? "bg-yellow-100 text-yellow-700" :
-                    req.estado === "completada" ? "bg-green-100 text-green-700" :
+                    req.estado === "entregado" ? "bg-green-100 text-green-700" :
                     "bg-gray-100 text-gray-700"
                   }`}>
                     {req.estado}
@@ -122,39 +128,6 @@ export function AreaOperatorHomeView() {
         </div>
       </Panel>
 
-      {/* Quick Actions */}
-      <Panel title="Acciones Rápidas">
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <Link
-            href="/area-operator/empleados"
-            className="p-4 border border-brand-primary/20 rounded-lg hover:bg-brand-primary/5 transition-colors text-center"
-          >
-            <p className="font-medium text-brand-primary">Ver Empleados</p>
-            <p className="text-xs text-brand-gray mt-1">Gestiona tu equipo</p>
-          </Link>
-          <Link
-            href="/area-operator/activos"
-            className="p-4 border border-brand-primary/20 rounded-lg hover:bg-brand-primary/5 transition-colors text-center"
-          >
-            <p className="font-medium text-brand-primary">Asignar Activos</p>
-            <p className="text-xs text-brand-gray mt-1">Distribuye recursos</p>
-          </Link>
-          <Link
-            href="/area-operator/onboarding"
-            className="p-4 border border-brand-primary/20 rounded-lg hover:bg-brand-primary/5 transition-colors text-center"
-          >
-            <p className="font-medium text-brand-primary">Onboarding</p>
-            <p className="text-xs text-brand-gray mt-1">Seguimiento de procesos</p>
-          </Link>
-          <Link
-            href="/area-operator/solicitudes"
-            className="p-4 border border-brand-primary/20 rounded-lg hover:bg-brand-primary/5 transition-colors text-center"
-          >
-            <p className="font-medium text-brand-primary">Solicitudes</p>
-            <p className="text-xs text-brand-gray mt-1">Revisa todas las solicitudes</p>
-          </Link>
-        </div>
-      </Panel>
     </section>
   );
 }

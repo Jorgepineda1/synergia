@@ -14,9 +14,16 @@ function formatRef(iso: string | null | undefined) {
 type Props = {
   pasos: PasoSeguimientoOnboarding[] | undefined;
   variant?: "full" | "compact";
+  getActionLabel?: (paso: PasoSeguimientoOnboarding) => string | null;
+  onStepAction?: (paso: PasoSeguimientoOnboarding) => void;
 };
 
-export function OnboardingStepsTimeline({ pasos, variant = "full" }: Props) {
+export function OnboardingStepsTimeline({
+  pasos,
+  variant = "full",
+  getActionLabel,
+  onStepAction
+}: Props) {
   const list = pasos ?? [];
   if (list.length === 0) return null;
 
@@ -47,8 +54,22 @@ export function OnboardingStepsTimeline({ pasos, variant = "full" }: Props) {
 
   return (
     <ul className="grid gap-6">
-      {list.map((p) => (
-        <li key={p.clave} className="flex gap-4">
+      {list.map((p) => {
+        const actionLabel = getActionLabel?.(p) ?? null;
+        const isActionable = Boolean(actionLabel && onStepAction);
+        return (
+        <li
+          key={p.clave}
+          className={`group flex gap-4 rounded-2xl border p-3 transition ${
+            isActionable
+              ? "cursor-pointer border-brand-primary/10 hover:border-brand-primary/35 hover:bg-brand-primary/5 hover:shadow-sm"
+              : "border-transparent"
+          }`}
+          title={isActionable ? "Click para gestionar esta etapa" : undefined}
+          onClick={() => {
+            if (isActionable) onStepAction?.(p);
+          }}
+        >
           <div
             className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-bold ${
               p.completado
@@ -78,9 +99,23 @@ export function OnboardingStepsTimeline({ pasos, variant = "full" }: Props) {
                 Pendiente
               </span>
             ) : null}
+            {actionLabel ? (
+              <button
+                type="button"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  onStepAction?.(p);
+                }}
+                className="mt-3 inline-flex items-center gap-2 rounded-xl border border-brand-primary/20 px-3 py-2 text-xs font-semibold text-brand-primary transition group-hover:bg-brand-primary/10"
+              >
+                <span className="material-symbols-rounded text-[18px]">touch_app</span>
+                {actionLabel}
+              </button>
+            ) : null}
           </div>
         </li>
-      ))}
+        );
+      })}
     </ul>
   );
 }

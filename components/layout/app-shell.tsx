@@ -86,7 +86,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           access={{
             canViewAdmin: session.canViewAdmin,
             canViewHr: session.canViewHr,
-            canViewAreaOperator: session.canViewAreaOperator
+            canViewAreaOperator: session.canViewAreaOperator,
+            canViewJefeArea: session.canViewJefeArea
           }}
           currentUser={session.currentUser}
           pathname={pathname}

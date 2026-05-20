@@ -4,12 +4,14 @@ import { useCallback, useEffect, useState } from "react";
 
 import { useAuthSession } from "@/hooks/use-auth-session";
 import * as jefeAreaService from "@/lib/services/jefe-area";
+import type { Cargo } from "@/lib/types/cargo";
 import type { Employee } from "@/lib/types/employee";
 import type {
   EspecificacionTecnicaPayload,
   JefeOnboardingEstadoPayload,
   JefeOnboardingProcess
 } from "@/lib/types/jefe-area";
+import type { Area } from "@/lib/types/user";
 
 export type JefeAreaModuleContextValue = {
   session: {
@@ -21,6 +23,8 @@ export type JefeAreaModuleContextValue = {
   };
   subordinados: Employee[];
   onboarding: JefeOnboardingProcess[];
+  areas: Area[];
+  cargos: Cargo[];
   subordinadosLoading: boolean;
   onboardingLoading: boolean;
   dataReady: boolean;
@@ -42,6 +46,8 @@ export function useJefeAreaModuleState(): JefeAreaModuleContextValue {
   const session = useAuthSession();
   const [subordinados, setSubordinados] = useState<Employee[]>([]);
   const [onboarding, setOnboarding] = useState<JefeOnboardingProcess[]>([]);
+  const [areas, setAreas] = useState<Area[]>([]);
+  const [cargos, setCargos] = useState<Cargo[]>([]);
   const [subordinadosLoading, setSubordinadosLoading] = useState(false);
   const [onboardingLoading, setOnboardingLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -57,6 +63,22 @@ export function useJefeAreaModuleState(): JefeAreaModuleContextValue {
       setError(err instanceof Error ? err.message : "Error al cargar el equipo");
     } finally {
       setSubordinadosLoading(false);
+    }
+  }, [session.authHeader]);
+
+  const fetchCatalogContext = useCallback(async () => {
+    if (!session.authHeader) return;
+    try {
+      const [areasData, cargosData] = await Promise.all([
+        jefeAreaService.listJefeAreas(session.authHeader),
+        jefeAreaService.listJefeCargos(session.authHeader)
+      ]);
+      setAreas(areasData.items);
+      setCargos(cargosData.items);
+      setError(null);
+    } catch (err) {
+      setAreas([]);
+      setCargos([]);
     }
   }, [session.authHeader]);
 
@@ -126,7 +148,14 @@ export function useJefeAreaModuleState(): JefeAreaModuleContextValue {
     if (!session.canViewJefeArea || !session.authHeader) return;
     void fetchSubordinados();
     void fetchOnboarding();
-  }, [session.canViewJefeArea, session.authHeader, fetchSubordinados, fetchOnboarding]);
+    void fetchCatalogContext();
+  }, [
+    session.canViewJefeArea,
+    session.authHeader,
+    fetchSubordinados,
+    fetchOnboarding,
+    fetchCatalogContext
+  ]);
 
   return {
     session: {
@@ -138,6 +167,8 @@ export function useJefeAreaModuleState(): JefeAreaModuleContextValue {
     },
     subordinados,
     onboarding,
+    areas,
+    cargos,
     subordinadosLoading,
     onboardingLoading,
     dataReady: !session.booting,

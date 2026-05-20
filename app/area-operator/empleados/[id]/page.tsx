@@ -73,11 +73,13 @@ export default function AreaOperatorEmployeeDetailPage() {
             </div>
             <div>
               <dt className="text-brand-gray">Cargo</dt>
-              <dd className="font-medium text-ink">{employee.cargo_id}</dd>
+              <dd className="font-medium text-ink">{employee.cargo.name}</dd>
             </div>
             <div>
               <dt className="text-brand-gray">Jefe inmediato</dt>
-              <dd className="font-medium text-ink">{employee.jefe_id ?? "No asignado"}</dd>
+              <dd className="font-medium text-ink">
+                {employee.jefe?.nombre ?? "No asignado"}
+              </dd>
             </div>
           </dl>
         ) : (

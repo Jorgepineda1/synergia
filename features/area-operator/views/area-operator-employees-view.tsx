@@ -29,7 +29,7 @@ function createEmployeeColumns() {
     {
       id: "cargo",
       header: "Cargo",
-      cell: (item: AreaOperatorEmployee) => item.cargo_id
+      cell: (item: AreaOperatorEmployee) => item.cargo.name
     },
     {
       id: "accion",

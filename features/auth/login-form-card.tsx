@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import type { FormEvent } from "react";
+import { useState } from "react";
 
 export function LoginFormCard({
   loading,
@@ -16,6 +17,8 @@ export function LoginFormCard({
   >;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
 }) {
+  const [showPassword, setShowPassword] = useState(false);
+
   return (
     <form onSubmit={onSubmit} className="grid gap-5">
       <div>
@@ -43,15 +46,28 @@ export function LoginFormCard({
 
       <label className="grid gap-1.5 text-sm">
         <span className="font-medium text-black/70">Contraseña</span>
-        <input
-          type="password"
-          placeholder="Tu contraseña"
-          value={loginForm.password}
-          onChange={(e) =>
-            setLoginForm((prev) => ({ ...prev, password: e.target.value }))
-          }
-          className="rounded-2xl border border-black/10 bg-white px-4 py-3 outline-none transition focus:border-brand-primary"
-        />
+        <span className="relative block">
+          <input
+            type={showPassword ? "text" : "password"}
+            placeholder="Tu contraseña"
+            value={loginForm.password}
+            onChange={(e) =>
+              setLoginForm((prev) => ({ ...prev, password: e.target.value }))
+            }
+            className="w-full rounded-2xl border border-black/10 bg-white px-4 py-3 pr-12 outline-none transition focus:border-brand-primary"
+          />
+          <button
+            type="button"
+            onClick={() => setShowPassword((visible) => !visible)}
+            aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
+            aria-pressed={showPassword}
+            className="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-xl text-brand-gray transition hover:bg-brand-primary/8 hover:text-brand-primary"
+          >
+            <span className="material-symbols-rounded text-[22px]">
+              {showPassword ? "visibility_off" : "visibility"}
+            </span>
+          </button>
+        </span>
       </label>
 
       <button

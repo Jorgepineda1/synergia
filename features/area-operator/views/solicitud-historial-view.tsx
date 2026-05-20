@@ -56,6 +56,8 @@ export function SolicitudHistorialView({ solicitudId }: { solicitudId: number })
         return "bg-yellow-100 text-yellow-800 border-yellow-300";
       case "en_proceso":
         return "bg-blue-100 text-blue-800 border-blue-300";
+      case "entregado":
+        return "bg-emerald-100 text-emerald-800 border-emerald-300";
       case "completada":
         return "bg-green-100 text-green-800 border-green-300";
       case "rechazada":
@@ -146,6 +148,9 @@ export function SolicitudHistorialView({ solicitudId }: { solicitudId: number })
                 <div className="text-xs text-gray-600">
                   <span className="font-medium">Realizado por:</span> Usuario ID {cambio.usuario_id}
                 </div>
+                {cambio.observacion ? (
+                  <p className="mt-2 text-sm text-gray-700">{cambio.observacion}</p>
+                ) : null}
               </div>
             </div>
           ))}

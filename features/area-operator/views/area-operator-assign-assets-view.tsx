@@ -1,12 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Panel } from "@/components/ui/panel";
 import { Field } from "@/components/ui/field";
 import { useAreaOperatorModuleContext } from "@/features/area-operator/area-operator-module-provider";
 import * as areaOperatorService from "@/lib/services/area-operator";
 import { useAuthSession } from "@/hooks/use-auth-session";
-import type { AssignAssetPayload } from "@/lib/types/area-operator";
+import type { ActivoSolicitud, AssignAssetPayload } from "@/lib/types/area-operator";
 
 export function AreaOperatorAssignAssetsView() {
   const { employees, fetchRequests } = useAreaOperatorModuleContext();
@@ -14,8 +14,42 @@ export function AreaOperatorAssignAssetsView() {
   
   const [selectedEmployeeId, setSelectedEmployeeId] = useState<string>("");
   const [selectedAssets, setSelectedAssets] = useState<string[]>([]);
+  const [assets, setAssets] = useState<ActivoSolicitud[]>([]);
+  const [assetsLoading, setAssetsLoading] = useState(false);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
+
+  useEffect(() => {
+    if (!authHeader) return;
+
+    let cancelled = false;
+    setAssetsLoading(true);
+    void areaOperatorService
+      .listAreaAssets(authHeader, "disponible")
+      .then((response) => {
+        if (!cancelled) setAssets(response.items);
+      })
+      .catch((err: unknown) => {
+        if (!cancelled) {
+          setMessage({
+            type: "error",
+            text: err instanceof Error ? err.message : "Error al cargar activos"
+          });
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setAssetsLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [authHeader]);
+
+  const selectedAssetRows = useMemo(
+    () => assets.filter((asset) => selectedAssets.includes(String(asset.id))),
+    [assets, selectedAssets]
+  );
 
   const handleAssignAssets = async () => {
     if (!selectedEmployeeId || selectedAssets.length === 0 || !authHeader) {
@@ -39,6 +73,8 @@ export function AreaOperatorAssignAssetsView() {
       
       setSelectedEmployeeId("");
       setSelectedAssets([]);
+      const refreshedAssets = await areaOperatorService.listAreaAssets(authHeader, "disponible");
+      setAssets(refreshedAssets.items);
       await fetchRequests();
       
       setTimeout(() => setMessage(null), 3000);
@@ -51,18 +87,6 @@ export function AreaOperatorAssignAssetsView() {
       setLoading(false);
     }
   };
-
-  // Mock assets - en producción vendrían de un servicio
-  const mockAssets = [
-    { id: "1", nombre: "Laptop Dell", tipo: "Electrónica" },
-    { id: "2", nombre: "Monitor 27\"", tipo: "Electrónica" },
-    { id: "3", nombre: "Teclado Mecánico", tipo: "Periféricos" },
-    { id: "4", nombre: "Mouse Inalámbrico", tipo: "Periféricos" },
-    { id: "5", nombre: "Monitor Secundario", tipo: "Electrónica" },
-    { id: "6", nombre: "Webcam Full HD", tipo: "Periféricos" },
-    { id: "7", nombre: "Audífonos", tipo: "Periféricos" },
-    { id: "8", nombre: "Hub USB-C", tipo: "Periféricos" }
-  ];
 
   return (
     <section className="grid gap-6">
@@ -100,7 +124,15 @@ export function AreaOperatorAssignAssetsView() {
               Activos disponibles
             </label>
             <div className="space-y-2 max-h-60 overflow-y-auto border border-brand-gray/20 rounded-lg p-3">
-              {mockAssets.map((asset) => (
+              {assetsLoading ? (
+                <p className="px-2 py-3 text-sm text-brand-gray">Cargando activos...</p>
+              ) : null}
+              {!assetsLoading && assets.length === 0 ? (
+                <p className="px-2 py-3 text-sm text-brand-gray">
+                  No hay activos disponibles para asignar.
+                </p>
+              ) : null}
+              {assets.map((asset) => (
                 <label
                   key={asset.id}
                   className="flex items-center gap-3 p-2 hover:bg-brand-primary/5 rounded cursor-pointer"
@@ -108,20 +140,21 @@ export function AreaOperatorAssignAssetsView() {
                   <input
                     type="checkbox"
                     value={asset.id}
-                    checked={selectedAssets.includes(asset.id)}
+                    checked={selectedAssets.includes(String(asset.id))}
                     onChange={(e) => {
+                      const assetId = String(asset.id);
                       if (e.target.checked) {
-                        setSelectedAssets([...selectedAssets, asset.id]);
+                        setSelectedAssets([...selectedAssets, assetId]);
                       } else {
-                        setSelectedAssets(selectedAssets.filter(id => id !== asset.id));
+                        setSelectedAssets(selectedAssets.filter(id => id !== assetId));
                       }
                     }}
                     disabled={loading}
                     className="w-4 h-4"
                   />
                   <div className="flex-1">
-                    <p className="text-sm font-medium text-ink">{asset.nombre}</p>
-                    <p className="text-xs text-brand-gray">{asset.tipo}</p>
+                    <p className="text-sm font-medium text-ink">{asset.activo?.item?.nombre || `Activo #${asset.activo_id}`}</p>
+                    <p className="text-xs text-brand-gray">{asset.activo?.item?.area?.name || asset.activo?.estado || "Activo"}</p>
                   </div>
                 </label>
               ))}
@@ -131,7 +164,7 @@ export function AreaOperatorAssignAssetsView() {
           <div className="flex gap-3 pt-4">
             <button
               onClick={handleAssignAssets}
-              disabled={loading || !selectedEmployeeId || selectedAssets.length === 0}
+              disabled={loading || assetsLoading || !selectedEmployeeId || selectedAssets.length === 0}
               className="px-4 py-2 bg-brand-primary text-white rounded-lg font-medium hover:bg-brand-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
               {loading ? "Asignando..." : `Asignar ${selectedAssets.length} activo(s)`}
@@ -153,17 +186,15 @@ export function AreaOperatorAssignAssetsView() {
       <Panel title="Resumen de Activos Seleccionados">
         {selectedAssets.length > 0 ? (
           <div className="grid gap-2">
-            {mockAssets
-              .filter(a => selectedAssets.includes(a.id))
-              .map((asset) => (
-                <div
-                  key={asset.id}
-                  className="flex justify-between items-center p-3 bg-brand-primary/5 rounded-lg"
-                >
-                  <span className="text-sm font-medium text-ink">{asset.nombre}</span>
-                  <span className="text-xs text-brand-gray">{asset.tipo}</span>
-                </div>
-              ))}
+            {selectedAssetRows.map((asset) => (
+              <div
+                key={asset.id}
+                className="flex justify-between items-center p-3 bg-brand-primary/5 rounded-lg"
+              >
+                <span className="text-sm font-medium text-ink">{asset.activo?.item?.nombre || `Activo #${asset.activo_id}`}</span>
+                <span className="text-xs text-brand-gray">{asset.activo?.item?.area?.name || asset.activo?.estado || "Activo"}</span>
+              </div>
+            ))}
           </div>
         ) : (
           <p className="text-sm text-brand-gray italic">No has seleccionado activos aún</p>

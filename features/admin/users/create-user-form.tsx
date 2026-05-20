@@ -45,6 +45,11 @@ export function CreateUserForm({
   const selectedCargo = cargos.find(
     (cargo) => String(cargo.id) === userForm.cargoId
   );
+  const selectedAreaHasOperator = Boolean(
+    selectedRole?.name === "OPERADOR_AREA" &&
+      selectedCargo?.area.id_responsable &&
+      userForm.employmentMode === "new"
+  );
 
   return (
     <form
@@ -314,6 +319,14 @@ export function CreateUserForm({
                     {selectedCargo.name}
                   </span>
                   .
+                </div>
+              ) : null}
+
+              {selectedAreaHasOperator ? (
+                <div className="rounded-2xl border border-danger/25 bg-danger/5 p-4 text-sm text-danger">
+                  Esta area ya tiene un operador asignado. Solo puede existir un
+                  usuario activo con rol OPERADOR_AREA por area; el backend rechazara
+                  la creacion si intentas asignar otro.
                 </div>
               ) : null}
             </>

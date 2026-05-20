@@ -5,5 +5,6 @@ export type Cargo = {
   name: string;
   description: string | null;
   state: boolean;
+  es_operado?: boolean;
   area: Area;
 };

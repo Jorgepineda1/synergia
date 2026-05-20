@@ -3,6 +3,8 @@ import type { UserSession } from "@/lib/types/user";
 
 const HR_ALLOWED_ROLES = ["ROOT", "RRHH"] as const;
 const ADMIN_ALLOWED_ROLES = ["ROOT"] as const;
+const AREA_OPERATOR_ALLOWED_ROLES = ["ROOT", "OPERADOR_AREA"] as const;
+const JEFE_AREA_ALLOWED_ROLES = ["ROOT", "JEFE_INMEDIATO"] as const;
 const ROLE_READ_PERMISSIONS = ["roles.read", "permissions.read"] as const;
 const ROLE_CREATE_PERMISSIONS = ["roles.create"] as const;
 const ROLE_UPDATE_PERMISSIONS = ["roles.update"] as const;
@@ -229,29 +231,9 @@ export function deriveSessionAccess({
     PROCESS_MANAGE_PERMISSIONS
   );
   const canViewHr = hasHrRole;
-  const userRoleName =
-    currentUser?.role && typeof currentUser.role === "string"
-      ? currentUser.role
-      : currentUser?.role && typeof currentUser.role === "object" && "name" in currentUser.role
-        ? currentUser.role.name
-        : null;
-  const areaOperatorRoles = ["AREA_OPERATOR", "OPERADOR_AREA"];
-  const hasAreaOperatorRole = userRoleName !== null && areaOperatorRoles.includes(userRoleName);
-  const jefeRoles = ["JEFE_INMEDIATO"];
-  const hasJefeRole = userRoleName !== null && jefeRoles.includes(userRoleName);
-  const canViewJefeArea = isRoot || hasJefeRole;
-  const canEditEspecificacionesOnboarding =
-    isRoot ||
-    hasAnyPermission(permissionNames, ["gestionar_onboarding"]);
-  const operadorAreaPermissionMatch = hasAnyPermission(permissionNames, [
-    "ver_empleados_area",
-    "ver_solicitudes_area",
-    "asignar_activos",
-    "gestionar_onboarding"
-  ]);
-  const canViewAreaOperator =
-    (hasAreaOperatorRole || operadorAreaPermissionMatch) &&
-    !(hasJefeRole && !hasAreaOperatorRole);
+  const canViewAreaOperator = hasAnyRole(currentUser, AREA_OPERATOR_ALLOWED_ROLES);
+  const canViewJefeArea = hasAnyRole(currentUser, JEFE_AREA_ALLOWED_ROLES);
+  const canEditEspecificacionesOnboarding = canViewJefeArea;
   const canReadOrganization = hasAnyPermission(
     permissionNames,
     ORGANIZATION_READ_PERMISSIONS

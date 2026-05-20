@@ -3,7 +3,10 @@ import type { UserSession } from "@/lib/types/user";
 
 export type TopNavProps = {
   currentUser: UserSession | null;
-  access: Pick<AuthSessionAccess, "canViewAdmin" | "canViewHr" | "canViewAreaOperator">;
+  access: Pick<
+    AuthSessionAccess,
+    "canViewAdmin" | "canViewHr" | "canViewAreaOperator" | "canViewJefeArea"
+  >;
   pathname?: string;
   loading?: boolean;
   onRefresh?: () => void;

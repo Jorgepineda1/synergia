@@ -7,22 +7,9 @@ import { PillBadge } from "@/components/ui/pill-badge";
 import { StatusRow } from "@/components/ui/status-row";
 import { TableFilterDropdown } from "@/components/ui/table-filter-dropdown";
 import { useAreaOperatorModuleContext } from "@/features/area-operator/area-operator-module-provider";
-import type { OnboardingProcess } from "@/lib/types/area-operator";
+import type { OnboardingProcess } from "@/lib/types/onboarding-process";
 
-function getStateColor(estado: string) {
-  switch (estado.toLowerCase()) {
-    case "registrado":
-      return "bg-blue-50 text-blue-700 border-blue-200";
-    case "en_proceso":
-      return "bg-yellow-50 text-yellow-700 border-yellow-200";
-    case "cerrado":
-      return "bg-green-50 text-green-700 border-green-200";
-    default:
-      return "bg-gray-50 text-gray-700 border-gray-200";
-  }
-}
-
-function createOnboardingColumns(onUpdateStatus: (id: number, estado: string) => void) {
+function createOnboardingColumns() {
   return [
     {
       id: "codigo_proceso",
@@ -32,7 +19,12 @@ function createOnboardingColumns(onUpdateStatus: (id: number, estado: string) =>
     {
       id: "empleado_id",
       header: "Empleado",
-      cell: (item: OnboardingProcess) => item.empleado_id
+      cell: (item: OnboardingProcess) => item.empleado.nombre
+    },
+    {
+      id: "cargo",
+      header: "Cargo",
+      cell: (item: OnboardingProcess) => item.empleado.cargo.name
     },
     {
       id: "fecha_ingreso",
@@ -44,9 +36,10 @@ function createOnboardingColumns(onUpdateStatus: (id: number, estado: string) =>
       id: "estado",
       header: "Estado",
       cell: (item: OnboardingProcess) => (
-        <StatusRow state={item.estado}>
-          {item.estado.charAt(0).toUpperCase() + item.estado.slice(1).replace("_", " ")}
-        </StatusRow>
+        <StatusRow
+          label="Estado"
+          value={item.estado.charAt(0).toUpperCase() + item.estado.slice(1).replace("_", " ")}
+        />
       )
     },
     {
@@ -54,50 +47,16 @@ function createOnboardingColumns(onUpdateStatus: (id: number, estado: string) =>
       header: "Fecha Creación",
       cell: (item: OnboardingProcess) =>
         new Date(item.fecha_creacion).toLocaleDateString()
-    },
-    {
-      id: "acciones",
-      header: "Acciones",
-      cell: (item: OnboardingProcess) => (
-        <div className="flex gap-2">
-          {item.estado === "registrado" && (
-            <button
-              onClick={() => onUpdateStatus(item.id, "en_proceso")}
-              className="px-3 py-1 text-xs bg-yellow-100 text-yellow-700 rounded hover:bg-yellow-200 transition-colors"
-            >
-              Iniciar
-            </button>
-          )}
-          {item.estado === "en_proceso" && (
-            <button
-              onClick={() => onUpdateStatus(item.id, "cerrado")}
-              className="px-3 py-1 text-xs bg-green-100 text-green-700 rounded hover:bg-green-200 transition-colors"
-            >
-              Cerrar
-            </button>
-          )}
-        </div>
-      )
     }
   ];
 }
 
 export function AreaOperatorOnboardingView() {
-  const { onboarding, onboardingLoading, fetchOnboarding, updateOnboarding } =
+  const { onboarding, onboardingLoading, fetchOnboarding } =
     useAreaOperatorModuleContext();
   const [estado, setEstado] = useState("");
-  const [updatingId, setUpdatingId] = useState<number | null>(null);
 
-  const columns = createOnboardingColumns((id, newEstado) => {
-    setUpdatingId(id);
-    updateOnboarding(id, newEstado)
-      .then(() => {
-        setUpdatingId(null);
-      })
-      .catch(() => {
-        setUpdatingId(null);
-      });
-  });
+  const columns = createOnboardingColumns();
 
   const onboardingStates = [
     { value: "", label: "Todos" },
@@ -173,7 +132,7 @@ export function AreaOperatorOnboardingView() {
             columns={columns}
             rows={onboarding}
             rowKey={(item) => item.id}
-            loading={onboardingLoading || updatingId !== null}
+            loading={onboardingLoading}
           />
         </div>
       </Panel>

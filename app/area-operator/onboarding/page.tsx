@@ -1,5 +1,5 @@
-import { AreaOperatorOnboardingView } from "@/features/area-operator/views/area-operator-onboarding-view";
+import { redirect } from "next/navigation";
 
 export default function AreaOperatorOnboardingPage() {
-  return <AreaOperatorOnboardingView />;
+  redirect("/area-operator/activos");
 }

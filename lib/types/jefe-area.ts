@@ -1,4 +1,5 @@
 import type { OnboardingProcess } from "@/lib/types/onboarding-process";
+import type { OnboardingTemplate } from "@/lib/types/onboarding-catalog";
 
 const PROCESO_ONBOARDING_ESTADO_LABEL: Record<string, string> = {
   registrado: "Registrado",
@@ -10,14 +11,17 @@ export function labelProcesoOnboardingEstado(estado: string): string {
   return PROCESO_ONBOARDING_ESTADO_LABEL[estado] ?? estado.replace(/_/g, " ");
 }
 
-export type TipoComputador = "portatil" | "escritorio" | "no_aplica";
+export type JsonObject = Record<string, unknown>;
+export type TipoComputador = "Laptop" | "Desktop" | "No aplica";
 
 export type EspecificacionTecnicaJefe = {
   id: number;
   tipo_computador: TipoComputador;
-  software_requerido: string | null;
-  tallas_uniforme: string | null;
-  fecha_actualizacion: string | null;
+  licencias_software: JsonObject;
+  tallas_uniforme: JsonObject;
+  observaciones: string | null;
+  fecha_registro: string;
+  usuario_jefe_id: number;
 };
 
 /** Etapas derivadas del estado del proceso (registrado → en_proceso → cerrado). */
@@ -34,14 +38,17 @@ export type PasoSeguimientoOnboarding = {
 
 export type JefeOnboardingProcess = OnboardingProcess & {
   especificacion_tecnica: EspecificacionTecnicaJefe | null;
+  plantilla?: OnboardingTemplate | null;
+  plantilla_id?: number | null;
   /** Presente cuando la API expone `pasos_seguimiento` (jefe de área). */
   pasos_seguimiento?: PasoSeguimientoOnboarding[];
 };
 
 export type EspecificacionTecnicaPayload = {
   tipo_computador: TipoComputador;
-  software_requerido?: string | null;
-  tallas_uniforme?: string | null;
+  licencias_software: JsonObject;
+  tallas_uniforme: JsonObject;
+  observaciones?: string | null;
 };
 
 /** Valores de `estado` del proceso (API jefe / operador). */

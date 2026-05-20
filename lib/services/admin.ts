@@ -2,6 +2,7 @@ import { apiFetch } from "@/lib/http";
 import type { Cargo } from "@/lib/types/cargo";
 import type { Page } from "@/lib/types/pagination";
 import {
+  isRealPermissionName,
   normalizePermission,
   type Permission
 } from "@/lib/types/permission";
@@ -136,7 +137,9 @@ export function listPermissions(authHeader: string) {
   return apiFetch<Page<Permission>>("/api/permissions/all", undefined, authHeader).then(
     (response) => ({
       ...response,
-      items: response.items.map(normalizePermission)
+      items: response.items
+        .map(normalizePermission)
+        .filter((permission) => isRealPermissionName(permission.name))
     })
   );
 }

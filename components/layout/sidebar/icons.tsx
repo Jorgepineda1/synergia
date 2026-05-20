@@ -63,10 +63,32 @@ export function getMenuItemIcon(item: MenuItem) {
       return <MaterialSymbol name="badge" />;
     case "/admin/estructura":
       return <MaterialSymbol name="account_tree" />;
+    case "/admin/items":
+      return <MaterialSymbol name="category" />;
+    case "/admin/plantillas":
+      return <MaterialSymbol name="view_list" />;
     case "/rrhh":
       return <MaterialSymbol name="badge" />;
     case "/rrhh/procesos-ingreso":
       return <MaterialSymbol name="person_add" />;
+    case "/area-operator":
+      return <MaterialSymbol name="dashboard" />;
+    case "/area-operator/empleados":
+      return <MaterialSymbol name="badge" />;
+    case "/area-operator/solicitudes":
+      return <MaterialSymbol name="assignment" />;
+    case "/area-operator/activos":
+      return <MaterialSymbol name="inventory_2" />;
+    case "/area-operator/onboarding":
+      return <MaterialSymbol name="checklist" />;
+    case "/jefe-area":
+      return <MaterialSymbol name="dashboard" />;
+    case "/jefe-area/equipo":
+      return <MaterialSymbol name="groups" />;
+    case "/jefe-area/onboarding":
+      return <MaterialSymbol name="fact_check" />;
+    case "/jefe-area/plantillas":
+      return <MaterialSymbol name="view_list" />;
     case "/profile":
       return <UserIcon />;
     default:

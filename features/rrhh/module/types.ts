@@ -3,6 +3,7 @@ import type { Dispatch, FormEvent, SetStateAction } from "react";
 import type { Cargo } from "@/lib/types/cargo";
 import type { Employee } from "@/lib/types/employee";
 import type { OnboardingProcess } from "@/lib/types/onboarding-process";
+import type { Solicitud } from "@/lib/types/solicitud";
 import type { Gerencia } from "@/lib/types/user";
 import type { Area } from "@/lib/types/user";
 import type { useAuthSessionContext } from "@/providers/auth-session-provider";
@@ -57,6 +58,7 @@ export type HrModuleContextValue = {
   employeeForm: EmployeeFormState;
   onboardingProcessForm: OnboardingProcessFormState;
   lastCreatedOnboardingProcess: OnboardingProcess | null;
+  lastCreatedOnboardingRequests: Solicitud[];
   setEmployeeForm: Dispatch<SetStateAction<EmployeeFormState>>;
   setOnboardingProcessForm: Dispatch<SetStateAction<OnboardingProcessFormState>>;
   handleCreateEmployee: (event: FormEvent<HTMLFormElement>) => Promise<void>;

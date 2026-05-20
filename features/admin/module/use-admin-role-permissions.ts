@@ -15,6 +15,7 @@ import {
   updateRole
 } from "@/lib/services/admin";
 import { listPermissionsByRole } from "@/lib/services/permissions";
+import { isRealPermissionName } from "@/lib/types/permission";
 import type { Role } from "@/lib/types/role";
 import { useFeedback } from "@/providers/feedback-provider";
 
@@ -157,6 +158,10 @@ export function useAdminRolePermissions({
           session.setError("Tu usuario no tiene permisos para crear permisos.");
           return false;
         }
+        if (!isRealPermissionName(payload.name)) {
+          session.setError("Ese permiso no pertenece al catalogo real del backend.");
+          return false;
+        }
         const created = await createPermissionService(session.authHeader, {
           name: payload.name,
           description: payload.description || null
@@ -291,6 +296,11 @@ export function useAdminRolePermissions({
     session.setError(null);
     session.setNotice(null);
 
+    if (!isRealPermissionName(payload.name)) {
+      session.setError("Ese permiso no pertenece al catalogo real del backend.");
+      return false;
+    }
+
     try {
       const created = await feedback.withLoading(
         {
@@ -325,6 +335,11 @@ export function useAdminRolePermissions({
 
     session.setError(null);
     session.setNotice(null);
+
+    if (!isRealPermissionName(payload.name)) {
+      session.setError("Ese permiso no pertenece al catalogo real del backend.");
+      return false;
+    }
 
     try {
       const updated = await feedback.withLoading(

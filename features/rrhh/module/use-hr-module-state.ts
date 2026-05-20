@@ -17,6 +17,7 @@ import {
   deriveOrganizationSnapshot
 } from "@/lib/organization/derived";
 import type { OnboardingProcess } from "@/lib/types/onboarding-process";
+import type { Solicitud } from "@/lib/types/solicitud";
 import { useAuthSessionContext } from "@/providers/auth-session-provider";
 import { useFeedback } from "@/providers/feedback-provider";
 
@@ -30,6 +31,8 @@ export function useHrModuleState(): HrModuleContextValue {
   );
   const [lastCreatedOnboardingProcess, setLastCreatedOnboardingProcess] =
     useState<OnboardingProcess | null>(null);
+  const [lastCreatedOnboardingRequests, setLastCreatedOnboardingRequests] =
+    useState<Solicitud[]>([]);
   const {
     employees,
     cargos,
@@ -40,6 +43,7 @@ export function useHrModuleState(): HrModuleContextValue {
     createOnboardingProcess,
     updateEmployee,
     deleteEmployee,
+    listOnboardingProcessRequests,
     clear
   } = useHrData();
 
@@ -165,7 +169,12 @@ export function useHrModuleState(): HrModuleContextValue {
           })
       );
 
+      const generatedRequests = await listOnboardingProcessRequests(
+        session.authHeader!,
+        created.id
+      ).catch(() => []);
       setLastCreatedOnboardingProcess(created);
+      setLastCreatedOnboardingRequests(generatedRequests);
       setOnboardingProcessForm(defaultOnboardingProcessFormState);
       session.setNotice(`Proceso ${created.codigo_proceso} registrado.`);
       feedback.showAlert({
@@ -301,6 +310,7 @@ export function useHrModuleState(): HrModuleContextValue {
     employeeForm,
     onboardingProcessForm,
     lastCreatedOnboardingProcess,
+    lastCreatedOnboardingRequests,
     setEmployeeForm,
     setOnboardingProcessForm,
     handleCreateEmployee,

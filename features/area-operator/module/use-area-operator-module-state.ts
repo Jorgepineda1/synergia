@@ -2,13 +2,13 @@
 
 import { useCallback, useEffect, useState } from "react";
 import * as areaOperatorService from "@/lib/services/area-operator";
-import type { Page } from "@/lib/types/pagination";
 import type {
   AreaOperatorEmployee,
   AreaOperatorRequest,
-  OnboardingProcess,
   AreaOperatorDashboardData
 } from "@/lib/types/area-operator";
+import type { OnboardingProcess } from "@/lib/types/onboarding-process";
+import type { SolicitudEstadoPayload } from "@/lib/types/solicitud";
 import { useAuthSession } from "@/hooks/use-auth-session";
 
 export type AreaOperatorModuleContextValue = {
@@ -34,6 +34,9 @@ export type AreaOperatorModuleContextValue = {
   // Dashboard
   dashboardData: AreaOperatorDashboardData | null;
   dashboardLoading: boolean;
+  // Assets
+  assetsVersion: number;
+  bumpAssetsVersion: () => void;
   
   // General
   dataReady: boolean;
@@ -44,7 +47,11 @@ export type AreaOperatorModuleContextValue = {
   fetchEmployees: (search?: string) => Promise<void>;
   fetchRequests: (estado?: string, search?: string) => Promise<void>;
   fetchOnboarding: (estado?: string) => Promise<void>;
-  updateOnboarding: (onboardingId: number, estado: string) => Promise<void>;
+  fetchAssets?: (estado?: string) => Promise<void>;
+  updateRequestState: (
+    solicitudId: number,
+    payload: SolicitudEstadoPayload
+  ) => Promise<AreaOperatorRequest | null>;
 };
 
 const defaultContextValue: AreaOperatorModuleContextValue = {
@@ -64,10 +71,12 @@ const defaultContextValue: AreaOperatorModuleContextValue = {
   dataReady: false,
   loading: false,
   error: null,
+  assetsVersion: 0,
+  bumpAssetsVersion: () => {},
   fetchEmployees: async () => {},
   fetchRequests: async () => {},
   fetchOnboarding: async () => {},
-  updateOnboarding: async () => {}
+  updateRequestState: async () => null
 };
 
 export function useAreaOperatorModuleState(): AreaOperatorModuleContextValue {
@@ -75,32 +84,16 @@ export function useAreaOperatorModuleState(): AreaOperatorModuleContextValue {
   const [employees, setEmployees] = useState<AreaOperatorEmployee[]>([]);
   const [requests, setRequests] = useState<AreaOperatorRequest[]>([]);
   const [onboarding, setOnboarding] = useState<OnboardingProcess[]>([]);
-  const [dashboardData, setDashboardData] = useState<AreaOperatorDashboardData | null>(null);
   const [employeesLoading, setEmployeesLoading] = useState(false);
   const [requestsLoading, setRequestsLoading] = useState(false);
   const [onboardingLoading, setOnboardingLoading] = useState(false);
   const [dashboardLoading, setDashboardLoading] = useState(false);
+  const [assetsVersion, setAssetsVersion] = useState(0);
   const [error, setError] = useState<string | null>(null);
 
-  const areaOperatorPermissionNames = [
-    "ver_empleados_area",
-    "ver_solicitudes_area",
-    "asignar_activos",
-    "gestionar_onboarding"
-  ];
+  const bumpAssetsVersion = useCallback(() => setAssetsVersion((v) => v + 1), []);
 
-  const userRoleName =
-    session.currentUser?.role && typeof session.currentUser.role === "string"
-      ? session.currentUser.role
-      : session.currentUser?.role && typeof session.currentUser.role === "object" && "name" in session.currentUser.role
-        ? session.currentUser.role.name
-        : null;
-
-  const areaOperatorRoles = ["AREA_OPERATOR", "OPERADOR_AREA"];
-
-  const canViewAreaOperator =
-    userRoleName !== null && areaOperatorRoles.includes(userRoleName) ||
-    session.permissions.some((p) => areaOperatorPermissionNames.includes(p.name));
+  const canViewAreaOperator = session.canViewAreaOperator;
 
   const fetchEmployees = useCallback(
     async (search?: string) => {
@@ -153,17 +146,26 @@ export function useAreaOperatorModuleState(): AreaOperatorModuleContextValue {
     [session.authHeader]
   );
 
-  const updateOnboarding = useCallback(
-    async (onboardingId: number, estado: string) => {
-      if (!session.authHeader) return;
+  const updateRequestState = useCallback(
+    async (
+      solicitudId: number,
+      payload: SolicitudEstadoPayload
+    ) => {
+      if (!session.authHeader) return null;
       try {
-        await areaOperatorService.updateAreaOnboarding(session.authHeader, onboardingId, {
-          estado: estado as "registrado" | "en_proceso" | "cerrado"
-        });
+        const updated = await areaOperatorService.updateAreaRequestState(
+          session.authHeader,
+          solicitudId,
+          payload
+        );
+        setRequests((previous) =>
+          previous.map((request) => (request.id === solicitudId ? updated : request))
+        );
         await fetchOnboarding();
         setError(null);
+        return updated;
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Error al actualizar onboarding");
+        setError(err instanceof Error ? err.message : "Error al actualizar la solicitud");
         throw err;
       }
     },
@@ -176,16 +178,15 @@ export function useAreaOperatorModuleState(): AreaOperatorModuleContextValue {
 
     setDashboardLoading(true);
     Promise.all([fetchEmployees(), fetchRequests(), fetchOnboarding()])
-      .then(() => {
-        setDashboardData({
-          totalEmpleados: employees.length,
-          solicitudesPendientes: requests.filter(r => r.estado === "pendiente").length,
-          activosAsignados: 0, // Calculate from data
-          procesosEnCurso: onboarding.filter(o => o.estado === "en_proceso").length
-        });
-      })
       .finally(() => setDashboardLoading(false));
-  }, [canViewAreaOperator, session.authHeader]);
+  }, [canViewAreaOperator, session.authHeader, fetchEmployees, fetchOnboarding, fetchRequests]);
+
+  const dashboardData: AreaOperatorDashboardData = {
+    totalEmpleados: employees.length,
+    solicitudesPendientes: requests.filter((request) => request.estado === "pendiente").length,
+    solicitudesEntregadas: requests.filter((request) => request.estado === "entregado").length,
+    procesosEnCurso: onboarding.filter((process) => process.estado === "en_proceso").length
+  };
 
   return {
     session: {
@@ -207,6 +208,9 @@ export function useAreaOperatorModuleState(): AreaOperatorModuleContextValue {
     fetchEmployees,
     fetchRequests,
     fetchOnboarding,
-    updateOnboarding
+    fetchAssets: async () => {},
+    updateRequestState,
+    assetsVersion,
+    bumpAssetsVersion
   };
 }

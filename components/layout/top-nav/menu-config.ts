@@ -5,6 +5,7 @@ type MenuContext = {
     canViewAdmin: boolean;
     canViewHr: boolean;
     canViewAreaOperator: boolean;
+    canViewJefeArea: boolean;
   };
   hasUser: boolean;
   pathname?: string;
@@ -49,6 +50,16 @@ const PRIMARY_MENU_DEFINITIONS: MenuDefinition[] = [
         href: "/admin/estructura",
         label: "Gerencias, areas y cargos",
         description: "Estructura organizacional"
+      },
+      {
+        href: "/admin/items",
+        label: "Items",
+        description: "Catalogo de necesidades asignables"
+      },
+      {
+        href: "/admin/plantillas",
+        label: "Plantillas",
+        description: "Items base por cargo"
       }
     ]
   },
@@ -91,13 +102,35 @@ const PRIMARY_MENU_DEFINITIONS: MenuDefinition[] = [
       },
       {
         href: "/area-operator/activos",
-        label: "Asignar activos",
-        description: "Asignar activos a empleados del area"
+        label: "Activo",
+        description: "Gestión de activos del área"
+      }
+    ]
+  },
+  {
+    id: "jefe-area",
+    label: "Jefe de Área",
+    isVisible: ({ access }) => access.canViewJefeArea,
+    items: () => [
+      {
+        href: "/jefe-area",
+        label: "Inicio",
+        description: "Resumen del equipo y procesos"
       },
       {
-        href: "/area-operator/onboarding",
+        href: "/jefe-area/equipo",
+        label: "Equipo",
+        description: "Colaboradores a cargo"
+      },
+      {
+        href: "/jefe-area/onboarding",
         label: "Onboarding",
-        description: "Seguimiento de procesos de onboarding"
+        description: "Seguimiento y especificaciones tecnicas"
+      },
+      {
+        href: "/jefe-area/plantillas",
+        label: "Plantillas e items",
+        description: "Configuracion reusable por cargo"
       }
     ]
   }
@@ -108,6 +141,7 @@ function getActiveModuleId(pathname?: string) {
   if (pathname.startsWith("/admin")) return "admin";
   if (pathname.startsWith("/rrhh")) return "rrhh";
   if (pathname.startsWith("/area-operator")) return "area-operator";
+  if (pathname.startsWith("/jefe-area")) return "jefe-area";
   return null;
 }
 

@@ -1,58 +1,30 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { DataTable } from "@/components/ui/data-table";
 import { Panel } from "@/components/ui/panel";
 import { PillBadge } from "@/components/ui/pill-badge";
 import { TableSearch } from "@/components/ui/table-search";
 import { TableFilterDropdown } from "@/components/ui/table-filter-dropdown";
 import { StatusRow } from "@/components/ui/status-row";
+import { useAuthSession } from "@/hooks/use-auth-session";
 import { useAreaOperatorModuleContext } from "@/features/area-operator/area-operator-module-provider";
+import * as areaOperatorService from "@/lib/services/area-operator";
 import type { AreaOperatorRequest } from "@/lib/types/area-operator";
-
-function createRequestColumns() {
-  return [
-    {
-      id: "codigo",
-      header: "Código",
-      cell: (item: AreaOperatorRequest) => item.codigo
-    },
-    {
-      id: "estado",
-      header: "Estado",
-      cell: (item: AreaOperatorRequest) => (
-        <StatusRow state={item.estado}>
-          {item.estado.toUpperCase()}
-        </StatusRow>
-      )
-    },
-    {
-      id: "descripcion",
-      header: "Descripción",
-      cell: (item: AreaOperatorRequest) => item.descripcion || "-"
-    },
-    {
-      id: "fecha_creacion",
-      header: "Fecha Creación",
-      cell: (item: AreaOperatorRequest) =>
-        new Date(item.fecha_creacion).toLocaleDateString()
-    }
-  ];
-}
+import { labelSolicitudEstado } from "@/lib/types/solicitud";
 
 export function AreaOperatorRequestsView() {
   const router = useRouter();
+  const session = useAuthSession();
   const { requests, requestsLoading, fetchRequests } = useAreaOperatorModuleContext();
   const [search, setSearch] = useState("");
   const [estado, setEstado] = useState("");
-
-  const columns = createRequestColumns();
 
   const requestStates = [
     { value: "", label: "Todos" },
     { value: "pendiente", label: "Pendientes" },
     { value: "en_proceso", label: "En proceso" },
+    { value: "entregado", label: "Entregadas" },
     { value: "completada", label: "Completadas" },
     { value: "rechazada", label: "Rechazadas" }
   ];
@@ -68,6 +40,7 @@ export function AreaOperatorRequestsView() {
   const handleRowClick = (request: AreaOperatorRequest) => {
     router.push(`/area-operator/solicitudes/${request.id}`);
   };
+
 
   return (
     <section className="grid gap-6">
@@ -106,16 +79,23 @@ export function AreaOperatorRequestsView() {
                       <span className="font-medium text-gray-900 group-hover:text-brand-primary">
                         {request.codigo}
                       </span>
-                      <StatusRow state={request.estado}>
-                        {request.estado.charAt(0).toUpperCase() + request.estado.slice(1).replace("_", " ")}
-                      </StatusRow>
+                      <StatusRow
+                        label="Estado"
+                        value={labelSolicitudEstado(request.estado)}
+                      />
                     </div>
                     <p className="text-sm text-gray-600 mt-1 line-clamp-1">
                       {request.descripcion || "Sin descripción"}
                     </p>
-                    <p className="text-xs text-gray-500 mt-1">
-                      Creado: {new Date(request.fecha_creacion).toLocaleDateString()}
-                    </p>
+                    <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-500">
+                      <span>Creado: {new Date(request.fecha_creacion).toLocaleDateString()}</span>
+                      {request.fecha_limite ? (
+                        <span>Límite: {new Date(request.fecha_limite).toLocaleDateString()}</span>
+                      ) : null}
+                      {request.onboarding_id ? (
+                        <span>Proceso #{request.onboarding_id}</span>
+                      ) : null}
+                    </div>
                   </div>
                   <div className="ml-4 flex-shrink-0">
                     <svg
@@ -148,6 +128,7 @@ export function AreaOperatorRequestsView() {
           )}
         </div>
       </Panel>
+
     </section>
   );
 }

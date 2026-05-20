@@ -1,6 +1,7 @@
 import { apiFetch } from "@/lib/http";
 import type { Page } from "@/lib/types/pagination";
 import {
+  isRealPermissionName,
   normalizePermission,
   type Permission
 } from "@/lib/types/permission";
@@ -33,7 +34,9 @@ export async function listCurrentPermissions(authHeader: string) {
 
   return {
     ...response,
-    items: response.items.map(normalizePermission)
+    items: response.items
+      .map(normalizePermission)
+      .filter((permission) => isRealPermissionName(permission.name))
   };
 }
 
@@ -50,7 +53,9 @@ export async function listPermissionsByRole(
 
   return {
     ...response,
-    items: response.items.map(normalizePermission)
+    items: response.items
+      .map(normalizePermission)
+      .filter((permission) => isRealPermissionName(permission.name))
   };
 }
 

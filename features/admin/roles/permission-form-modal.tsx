@@ -5,6 +5,7 @@ import { useEffect } from "react";
 
 import { ModalSurface } from "@/components/ui/modal-surface";
 import type { PermissionCatalogFormValues } from "@/features/admin/roles/types";
+import { REAL_PERMISSION_CATALOG } from "@/lib/types/permission";
 
 type PermissionFormModalProps = {
   form: PermissionCatalogFormValues;
@@ -63,6 +64,7 @@ export function PermissionFormModal({
           <label className="grid gap-1.5 text-sm">
             <span className="font-medium text-black/70">Nombre tecnico</span>
             <input
+              list="real-permission-catalog"
               value={form.name}
               onChange={(event) =>
                 onChange((previous) => ({ ...previous, name: event.target.value }))
@@ -71,6 +73,13 @@ export function PermissionFormModal({
               placeholder="Ej. users.update"
               required
             />
+            <datalist id="real-permission-catalog">
+              {REAL_PERMISSION_CATALOG.map((permission) => (
+                <option key={permission.name} value={permission.name}>
+                  {permission.description}
+                </option>
+              ))}
+            </datalist>
           </label>
 
           <label className="grid gap-1.5 text-sm">
