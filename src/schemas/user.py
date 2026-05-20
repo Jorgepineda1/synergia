@@ -1,5 +1,6 @@
 from pydantic import BaseModel, Field
 
+from src.models.empleado import DocumentType
 from src.schemas.cargo import CargoRead
 from src.schemas.role import RoleRead
 
@@ -14,12 +15,17 @@ class UserBase(BaseModel):
 class UserCreate(UserBase):
     password: str = Field(min_length=6, max_length=128)
     role_id: int = Field(gt=0)
-    cargo_id: int = Field(gt=0)
+    cargo_id: int | None = Field(default=None, gt=0)
+    empleado_id: int | None = Field(default=None, gt=0)
+    tipo_documento: DocumentType | None = None
+    numero_documento: str | None = Field(default=None, min_length=3, max_length=50)
+    jefe_id: int | None = Field(default=None, gt=0)
 
 
 class UserRead(UserBase):
     id: int
     state: bool
+    empleado_id: int | None = None
     role: RoleRead | None = None
     cargo: CargoRead | None = None
 
@@ -42,3 +48,7 @@ class UserUpdate(BaseModel):
     password: str | None = Field(default=None, min_length=6, max_length=128)
     role_id: int | None = Field(default=None, gt=0)
     cargo_id: int | None = Field(default=None, gt=0)
+    empleado_id: int | None = Field(default=None, gt=0)
+    tipo_documento: DocumentType | None = None
+    numero_documento: str | None = Field(default=None, min_length=3, max_length=50)
+    jefe_id: int | None = Field(default=None, gt=0)

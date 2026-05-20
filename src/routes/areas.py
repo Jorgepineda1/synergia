@@ -46,7 +46,8 @@ def list_areas(
 @router.get("/", response_model=Page[AreaRead])
 def list_areas_active(
     db: Annotated[Session, Depends(get_db)],
-    _: Annotated[User, Depends(require_roles("ROOT", "RRHH_ADMIN"))],
+    # Allow JEFE_INMEDIATO to list areas so jefe-area UI can populate selectors
+    _: Annotated[User, Depends(require_roles("ROOT", "RRHH", "OPERADOR_AREA", "JEFE_INMEDIATO"))],
     gerencia_ids: Annotated[list[int] | None, Query()] = None,
     search: str | None = None,
 ) -> Page[AreaRead]:
@@ -60,7 +61,7 @@ def list_areas_active(
 def get_area(
     area_id: int,
     db: Annotated[Session, Depends(get_db)],
-    _: Annotated[User, Depends(require_roles("ROOT", "RRHH_ADMIN"))],
+    _: Annotated[User, Depends(require_roles("ROOT", "RRHH"))],
 ) -> AreaRead:
     return get_area_by_id_service(db, area_id)
 

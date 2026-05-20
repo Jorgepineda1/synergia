@@ -53,7 +53,7 @@ def list_cargos(
 @router.get("/", response_model=Page[CargoRead])
 def list_cargos_active(
     db: Annotated[Session, Depends(get_db)],
-    _: Annotated[User, Depends(require_roles("ROOT", "RRHH_ADMIN"))],
+    _: Annotated[User, Depends(require_roles("ROOT", "RRHH"))],
     area_ids: Annotated[list[int] | None, Query()] = None,
     gerencia_ids: Annotated[list[int] | None, Query()] = None,
     search: str | None = None,
@@ -74,7 +74,7 @@ def list_cargos_active(
 def get_cargo(
     cargo_id: int,
     db: Annotated[Session, Depends(get_db)],
-    _: Annotated[User, Depends(require_roles("ROOT", "RRHH_ADMIN"))],
+    _: Annotated[User, Depends(require_roles("ROOT", "RRHH"))],
 ) -> CargoRead:
     return get_cargo_by_id_service(db, cargo_id)
 

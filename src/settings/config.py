@@ -12,6 +12,11 @@ class Settings(BaseSettings):
     seed_admin_password: str = "admin123"
     seed_admin_email: str = "admin@onboarding.local"
 
+    smtp_host: str = "smtp.gmail.com"
+    smtp_port: int = 587
+    smtp_user: str = "your_email@gmail.com"
+    smtp_password: str = "your_password"
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",

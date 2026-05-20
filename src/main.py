@@ -3,13 +3,20 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi_pagination import add_pagination
+from src.routes.activos import router as activos_router
 from src.routes.areas import router as areas_router
 from src.routes.auth import router as auth_router
 from src.routes.cargos import router as cargos_router
+from src.routes.empleados import router as empleados_router
+from src.routes.especificaciones_tecnicas import router as especificaciones_tecnicas_router
 from src.routes.gerencias import router as gerencias_router
 from src.routes.health import router as health_router
+from src.routes.items import router as items_router
 from src.routes.permisos import router as permisos_router
+from src.routes.plantillas_onboarding import router as plantillas_onboarding_router
+from src.routes.procesos_onboarding import router as procesos_onboarding_router
 from src.routes.roles import router as roles_router
+from src.routes.solicitudes import router as solicitudes_router
 from src.routes.users import router as users_router
 from src.settings.config import settings
 
@@ -41,5 +48,20 @@ app.include_router(permisos_router, prefix="/api/permissions", tags=["permission
 app.include_router(gerencias_router, prefix="/api/gerencias", tags=["gerencias"])
 app.include_router(areas_router, prefix="/api/areas", tags=["areas"])
 app.include_router(cargos_router, prefix="/api/cargos", tags=["cargos"])
+app.include_router(empleados_router, prefix="/api/empleados", tags=["empleados"])
+app.include_router(procesos_onboarding_router, prefix="/api/procesos-onboarding", tags=["procesos_onboarding"])
+app.include_router(solicitudes_router, prefix="/api/solicitudes", tags=["solicitudes"])
+app.include_router(activos_router, prefix="/api/activos", tags=["activos"])
+app.include_router(items_router, prefix="/api/items", tags=["items"])
+app.include_router(
+    plantillas_onboarding_router,
+    prefix="/api/plantillas-onboarding",
+    tags=["plantillas_onboarding"],
+)
+app.include_router(
+    especificaciones_tecnicas_router,
+    prefix="/api/especificaciones-tecnicas",
+    tags=["especificaciones_tecnicas"],
+)
 
 add_pagination(app)

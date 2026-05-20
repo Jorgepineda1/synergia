@@ -16,6 +16,8 @@ psycopg-binary==3.3.3
 pydantic==2.12.5
 pydantic-settings==2.7.1
 pydantic_core==2.41.5
+pytest==8.3.4
+pytest-cov==6.0.0
 python-dotenv==1.2.1
 PyYAML==6.0.3
 SQLAlchemy==2.0.47
@@ -26,3 +28,5 @@ tzdata==2025.3
 uvicorn==0.34.0
 watchfiles==1.1.1
 websockets==16.0
+httpx==0.28.1
+aiosmtplib==2.0.2

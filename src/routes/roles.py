@@ -30,7 +30,7 @@ def list_roles(
 @router.get("/", response_model=Page[RoleRead])
 def list_roles_active(
     db: Annotated[Session, Depends(get_db)],
-    _: Annotated[User, Depends(require_roles("ROOT", "RRHH_ADMIN"))],
+    _: Annotated[User, Depends(require_roles("ROOT", "RRHH"))],
     search: str | None = None,
 ) -> Page[RoleRead]:
     roles = list_roles_service(db, state=True, search=search)
@@ -42,7 +42,7 @@ def list_roles_active(
 def get_role(
     role_id: int,
     db: Annotated[Session, Depends(get_db)],
-    _: Annotated[User, Depends(require_roles("ROOT", "RRHH_ADMIN"))],
+    _: Annotated[User, Depends(require_roles("ROOT", "RRHH"))],
 ) -> RoleRead:
     return get_role_by_id_service(db, role_id)
 

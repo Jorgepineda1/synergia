@@ -54,7 +54,7 @@ def list_users(
 @router.get("/", response_model=Page[UserRead])
 def list_users_active(
     db: Annotated[Session, Depends(get_db)],
-    _: Annotated[User, Depends(require_roles("ROOT", "RRHH_ADMIN"))],
+    _: Annotated[User, Depends(require_roles("ROOT", "RRHH"))],
     area_ids: Annotated[list[int] | None, Query()] = None,
     role_ids: Annotated[list[int] | None, Query()] = None,
     cargo_ids: Annotated[list[int] | None, Query()] = None,
@@ -100,6 +100,10 @@ def create_user(
         is_active=payload.is_active,
         role_id=payload.role_id,
         cargo_id=payload.cargo_id,
+        empleado_id=payload.empleado_id,
+        tipo_documento=payload.tipo_documento,
+        numero_documento=payload.numero_documento,
+        jefe_id=payload.jefe_id,
     )
     return new_user
     
@@ -117,8 +121,21 @@ def update_user(
     if current_user.id == user_id and payload.is_active is False:
         raise HTTPException(status_code=400, detail="El usuario no puede desactivarse a si mismo")
 
-    if role_name != "ROOT" and any(value is not None for value in (payload.role_id, payload.cargo_id)):
-        raise HTTPException(status_code=403, detail="Solo ROOT puede cambiar rol o cargo del usuario")
+    if role_name != "ROOT" and any(
+        value is not None
+        for value in (
+            payload.role_id,
+            payload.cargo_id,
+            payload.empleado_id,
+            payload.tipo_documento,
+            payload.numero_documento,
+            payload.jefe_id,
+        )
+    ):
+        raise HTTPException(
+            status_code=403,
+            detail="Solo ROOT puede cambiar rol, cargo o asociación laboral del usuario",
+        )
 
     return update_user_service(db, user_id=user_id, user_payload=payload)
 

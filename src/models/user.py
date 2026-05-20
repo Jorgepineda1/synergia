@@ -7,6 +7,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from src.settings.database import Base
 
 if TYPE_CHECKING:
+    from src.models.empleado import Empleado
     from src.models.role import Role
     from src.models.cargos import Cargo
     from src.models.area import Area
@@ -29,14 +30,22 @@ class User(Base):
     hashed_password: Mapped[str] = mapped_column(String(255), nullable=False)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     role_id: Mapped[int] = mapped_column(ForeignKey("roles.id"), index=True, nullable=False)
-    cargo_id: Mapped[int] = mapped_column(ForeignKey("cargos.id"), index=True, nullable=False)
+    cargo_id: Mapped[int | None] = mapped_column(ForeignKey("cargos.id"), index=True, nullable=True)
+    empleado_id: Mapped[int | None] = mapped_column(ForeignKey("empleados.id"), unique=True, index=True, nullable=True)
+    area_id: Mapped[int | None] = mapped_column(ForeignKey("areas.id"), index=True, nullable=True)  # For operators
     state: Mapped[bool] = mapped_column(default=True, nullable=False)
 
     # N:1 relationship with Role
     role: Mapped["Role"] = relationship("Role", back_populates="users")
 
     # N:1 relationship with Cargo
-    cargo: Mapped["Cargo"] = relationship("Cargo", back_populates="users")
+    cargo: Mapped[Optional["Cargo"]] = relationship("Cargo", back_populates="users")
+
+    # 1:1 relationship with Empleado
+    empleado: Mapped[Optional["Empleado"]] = relationship("Empleado", back_populates="usuario")
+    
+    # N:1 relationship with Area (for operators)
+    area: Mapped[Optional["Area"]] = relationship("Area", back_populates="operators", foreign_keys=[area_id])
     
     # 1:1 relationship with Area (responsable)
-    area_responsable: Mapped[Optional["Area"]] = relationship("Area", back_populates="responsable", uselist=False)
+    area_responsable: Mapped[Optional["Area"]] = relationship("Area", back_populates="responsable", foreign_keys="Area.id_responsable")

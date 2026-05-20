@@ -165,9 +165,16 @@ Al iniciar la app:
 Roles por defecto:
 
 - `ROOT`
-- `RRHH_ADMIN`
-- `AREA_OPERATOR`
-- `TEAM_LEAD`
+- `RRHH`
+- `JEFE_INMEDIATO`
+- `OPERADOR_AREA`
+
+Resumen real de acceso por rol:
+
+- `ROOT`: acceso total a endpoints administrativos y de configuración.
+- `RRHH`: consulta catálogos activos de roles, usuarios, áreas y cargos; además gestiona empleados.
+- `JEFE_INMEDIATO`: sin endpoints exclusivos en la versión actual.
+- `OPERADOR_AREA`: sin endpoints exclusivos en la versión actual.
 
 Credenciales por defecto (configurables por `.env`):
 
@@ -180,36 +187,102 @@ Por decisión del sprint, **no se usa JWT** todavía.
 
 Se maneja:
 
-- `POST /api/v1/auth/login` para validar credenciales
+- `POST /api/auth/login` para validar credenciales
 - `Basic Auth` para endpoints protegidos (`/users`, `/roles`, etc.)
 
-## Endpoints Disponibles (Sprint 1)
+## Endpoints Disponibles
 
 ### Health
 
-- `GET /api/v1/health`
+- `GET /api/health`
 
 ### Auth
 
-- `POST /api/v1/auth/login`
-- `GET /api/v1/auth/me` (requiere Basic Auth)
+- `POST /api/auth/login`
+- `GET /api/auth/me` (requiere Basic Auth)
 
-### Roles
+### Matriz de acceso real por endpoint
 
-- `GET /api/v1/roles/` (`ROOT`, `RRHH_ADMIN`)
-- `POST /api/v1/roles/` (`ROOT`)
+#### Auth y utilitarios
 
-### Usuarios
+- `GET /api/health` (público)
+- `POST /api/auth/login` (público)
+- `GET /api/auth/me` (usuario autenticado)
 
-- `GET /api/v1/users/me` (usuario autenticado)
-- `GET /api/v1/users/` (`ROOT`, `RRHH_ADMIN`)
-- `POST /api/v1/users/` (`ROOT`)
+#### Roles
+
+- `GET /api/roles/all` (`ROOT`)
+- `GET /api/roles/` (`ROOT`, `RRHH`)
+- `GET /api/roles/{role_id}` (`ROOT`, `RRHH`)
+- `POST /api/roles/` (`ROOT`)
+- `PUT /api/roles/{role_id}` (`ROOT`)
+- `DELETE /api/roles/{role_id}` (`ROOT`)
+
+#### Usuarios
+
+- `GET /api/users/me` (usuario autenticado)
+- `GET /api/users/all` (`ROOT`)
+- `GET /api/users/` (`ROOT`, `RRHH`)
+- `GET /api/users/{user_id}` (`ROOT`)
+- `POST /api/users/` (`ROOT`)
+- `PUT /api/users/{user_id}` (`ROOT` o el propio usuario; solo `ROOT` puede cambiar rol, cargo o asociación laboral)
+- `DELETE /api/users/{user_id}` (`ROOT`)
+- `POST /api/users/{user_id}/reactivate` (`ROOT`)
+
+#### Permisos
+
+- `GET /api/permissions/current` (usuario autenticado)
+- `GET /api/permissions/all` (`ROOT`)
+- `GET /api/permissions/` (`ROOT`)
+- `GET /api/permissions/{permiso_id}` (`ROOT`)
+- `POST /api/permissions/` (`ROOT`)
+- `PUT /api/permissions/{permiso_id}` (`ROOT`)
+- `DELETE /api/permissions/{permiso_id}` (`ROOT`)
+
+#### Gerencias
+
+- `GET /api/gerencias/` (público)
+- `GET /api/gerencias/{gerencia_id}` (público)
+- `GET /api/gerencias/all` (`ROOT`)
+- `POST /api/gerencias/` (`ROOT`)
+- `PUT /api/gerencias/{gerencia_id}` (`ROOT`)
+- `DELETE /api/gerencias/{gerencia_id}` (`ROOT`)
+
+#### Áreas
+
+- `GET /api/areas/current` (usuario autenticado)
+- `GET /api/areas/all` (`ROOT`)
+- `GET /api/areas/` (`ROOT`, `RRHH`)
+- `GET /api/areas/{area_id}` (`ROOT`, `RRHH`)
+- `POST /api/areas/` (`ROOT`)
+- `PUT /api/areas/{area_id}` (`ROOT`)
+- `DELETE /api/areas/{area_id}` (`ROOT`)
+
+#### Cargos
+
+- `GET /api/cargos/current` (usuario autenticado)
+- `GET /api/cargos/all` (`ROOT`)
+- `GET /api/cargos/` (`ROOT`, `RRHH`)
+- `GET /api/cargos/{cargo_id}` (`ROOT`, `RRHH`)
+- `POST /api/cargos/` (`ROOT`)
+- `PUT /api/cargos/{cargo_id}` (`ROOT`)
+- `DELETE /api/cargos/{cargo_id}` (`ROOT`)
+
+#### Empleados
+
+- `GET /api/empleados/current` (usuario autenticado)
+- `GET /api/empleados/all` (`ROOT`)
+- `GET /api/empleados/` (`ROOT`, `RRHH`)
+- `GET /api/empleados/{empleado_id}` (`ROOT`, `RRHH`)
+- `POST /api/empleados/` (`ROOT`, `RRHH`)
+- `PUT /api/empleados/{empleado_id}` (`ROOT`, `RRHH`)
+- `DELETE /api/empleados/{empleado_id}` (`ROOT`)
 
 ## Ejemplos de Uso
 
 ### Login
 
-`POST /api/v1/auth/login`
+`POST /api/auth/login`
 
 ```json
 {
@@ -220,7 +293,7 @@ Se maneja:
 
 ### Crear Rol (con Basic Auth)
 
-`POST /api/v1/roles/`
+`POST /api/roles/`
 
 ```json
 {
@@ -231,7 +304,7 @@ Se maneja:
 
 ### Crear Usuario (con Basic Auth de `ROOT`)
 
-`POST /api/v1/users/`
+`POST /api/users/`
 
 ```json
 {

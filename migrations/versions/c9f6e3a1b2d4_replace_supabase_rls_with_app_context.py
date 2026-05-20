@@ -103,7 +103,7 @@ STABLE
 SECURITY DEFINER
 SET search_path = public
 AS $$
-  SELECT COALESCE(public.current_app_role() = 'RRHH_ADMIN', FALSE);
+  SELECT COALESCE(public.current_app_role() = 'RRHH', FALSE);
 $$;
 
 CREATE OR REPLACE FUNCTION public.can_manage_catalogs()
@@ -487,7 +487,7 @@ STABLE
 SECURITY DEFINER
 SET search_path = public
 AS $$
-  SELECT COALESCE(public.current_app_role() = 'RRHH_ADMIN', FALSE);
+  SELECT COALESCE(public.current_app_role() = 'RRHH', FALSE);
 $$;
 
 CREATE OR REPLACE FUNCTION public.can_manage_catalogs()

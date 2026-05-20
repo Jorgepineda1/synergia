@@ -35,6 +35,9 @@ class Area(Base):
         foreign_keys=[id_responsable],
     )
 
+    # 1:N relationship with User (operators)
+    operators: Mapped[List["User"]] = relationship("User", back_populates="area", foreign_keys="User.area_id")
+
     # 1:N relationship with Cargo
     cargos: Mapped[List["Cargo"]] = relationship("Cargo", back_populates="area")
     

@@ -1,0 +1,30 @@
+...                                                                      [100%]
+============================== warnings summary ===============================
+tests/test_onboarding_integration.py::test_onboarding_flow_by_resource_routes
+  c:\Cosas U\Ingenieria de software\Backend_Onboarding-sprint3\Backend_Onboarding-sprint3\src\services\proceso_onboarding_creation_service.py:84: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    prefix = datetime.utcnow().strftime("ONB-%Y%m%d")
+
+tests/test_onboarding_integration.py::test_onboarding_flow_by_resource_routes
+tests/test_onboarding_integration.py::test_onboarding_flow_by_resource_routes
+tests/test_onboarding_integration.py::test_jefe_immediate_can_create_area_request_with_item
+  C:\Users\Usuario\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+
+tests/test_onboarding_integration.py::test_onboarding_flow_by_resource_routes
+  c:\Cosas U\Ingenieria de software\Backend_Onboarding-sprint3\Backend_Onboarding-sprint3\src\services\especificacion_tecnica_service.py:44: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    now = datetime.utcnow()
+
+tests/test_onboarding_integration.py::test_onboarding_flow_by_resource_routes
+  c:\Cosas U\Ingenieria de software\Backend_Onboarding-sprint3\Backend_Onboarding-sprint3\src\services\solicitud_service.py:379: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    fecha_cambio=datetime.utcnow(),
+
+tests/test_onboarding_integration.py::test_onboarding_flow_by_resource_routes
+  c:\Cosas U\Ingenieria de software\Backend_Onboarding-sprint3\Backend_Onboarding-sprint3\src\services\solicitud_service.py:556: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    now = datetime.utcnow()
+
+tests/test_onboarding_integration.py::test_onboarding_flow_by_resource_routes
+  c:\Cosas U\Ingenieria de software\Backend_Onboarding-sprint3\Backend_Onboarding-sprint3\src\services\proceso_onboarding_state_service.py:33: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    proceso.fecha_cierre = fecha_cierre or datetime.utcnow()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+3 passed, 8 warnings in 112.38s (0:01:52)
