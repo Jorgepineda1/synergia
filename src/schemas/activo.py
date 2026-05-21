@@ -1,5 +1,5 @@
 from datetime import date
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from src.schemas.item import ItemRead
 from src.schemas.solicitud import SolicitudRead
@@ -46,3 +46,16 @@ class ActivoSolicitudRead(BaseModel):
     solicitud: SolicitudRead | None = None
 
     model_config = {"from_attributes": True}
+
+    @model_validator(mode="wrap")
+    @classmethod
+    def enrich_solicitud_empleado(cls, value, handler):
+        from src.models.activo_solicitud import ActivoSolicitud
+
+        result = handler(value)
+        if not isinstance(value, ActivoSolicitud) or value.solicitud is None:
+            return result
+
+        return result.model_copy(
+            update={"solicitud": SolicitudRead.model_validate(value.solicitud)}
+        )

@@ -1,13 +1,16 @@
 from typing import Optional, TYPE_CHECKING
 from uuid import UUID
 
-from sqlalchemy import Boolean, ForeignKey, String
+from datetime import datetime
+
+from sqlalchemy import Boolean, DateTime, ForeignKey, String
 from sqlalchemy.dialects.postgresql import UUID as PGUUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from src.settings.database import Base
 
 if TYPE_CHECKING:
     from src.models.empleado import Empleado
+    from src.models.email_verification_token import EmailVerificationToken
     from src.models.role import Role
     from src.models.cargos import Cargo
     from src.models.area import Area
@@ -34,6 +37,7 @@ class User(Base):
     empleado_id: Mapped[int | None] = mapped_column(ForeignKey("empleados.id"), unique=True, index=True, nullable=True)
     area_id: Mapped[int | None] = mapped_column(ForeignKey("areas.id"), index=True, nullable=True)  # For operators
     state: Mapped[bool] = mapped_column(default=True, nullable=False)
+    email_verified_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
 
     # N:1 relationship with Role
     role: Mapped["Role"] = relationship("Role", back_populates="users")
@@ -43,6 +47,11 @@ class User(Base):
 
     # 1:1 relationship with Empleado
     empleado: Mapped[Optional["Empleado"]] = relationship("Empleado", back_populates="usuario")
+    verification_tokens: Mapped[list["EmailVerificationToken"]] = relationship(
+        "EmailVerificationToken",
+        back_populates="user",
+        cascade="all, delete-orphan",
+    )
     
     # N:1 relationship with Area (for operators)
     area: Mapped[Optional["Area"]] = relationship("Area", back_populates="operators", foreign_keys=[area_id])

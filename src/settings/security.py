@@ -1,16 +1,27 @@
 from fastapi import HTTPException, status
-from passlib.context import CryptContext
 
-
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+try:
+    import bcrypt
+except ImportError:  # pragma: no cover
+    bcrypt = None
 
 
 def hash_password(password: str) -> str:
-    return pwd_context.hash(password)
+    if bcrypt is None:
+        raise RuntimeError("bcrypt no está instalado")
+    return bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
 
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
-    return pwd_context.verify(plain_password, hashed_password)
+    if bcrypt is None:
+        return False
+    try:
+        return bcrypt.checkpw(
+            plain_password.encode("utf-8"),
+            hashed_password.encode("utf-8"),
+        )
+    except ValueError:
+        return False
 
 
 def unauthorized_exception(detail: str = "Credenciales inválidas") -> HTTPException:

@@ -1,6 +1,7 @@
 from pydantic import BaseModel, Field
 
 from src.models.empleado import DocumentType
+from src.schemas.area import AreaRead
 from src.schemas.cargo import CargoRead
 from src.schemas.role import RoleRead
 
@@ -28,6 +29,7 @@ class UserRead(UserBase):
     empleado_id: int | None = None
     role: RoleRead | None = None
     cargo: CargoRead | None = None
+    area: AreaRead | None = None
 
     model_config = {"from_attributes": True}
 

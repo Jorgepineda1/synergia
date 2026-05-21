@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import date, datetime
 from enum import Enum
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from src.schemas.area import AreaRead
 from src.schemas.item import ItemRead
@@ -21,6 +21,8 @@ class SolicitudEstadoEnum(str, Enum):
 class SolicitudRead(BaseModel):
     id: int
     codigo: str
+    empleado_nombre: str | None = None
+    area_nombre: str | None = None
     onboarding_id: int | None = None
     area_id: int | None = None
     descripcion: str | None = None
@@ -39,6 +41,36 @@ class SolicitudRead(BaseModel):
     items: list[SolicitudItemRead] = _Field(default_factory=list)
 
     model_config = {"from_attributes": True}
+
+    @model_validator(mode="wrap")
+    @classmethod
+    def enrich_onboarding_codigo(cls, value, handler):
+        from src.models.solicitud import Solicitud
+        from src.services.solicitud_codigo import build_onboarding_solicitud_codigo
+
+        result = handler(value)
+        if not isinstance(value, Solicitud):
+            return result
+
+        empleado = None
+        if value.proceso is not None and value.proceso.empleado is not None:
+            empleado = value.proceso.empleado
+        elif value.usuario is not None and value.usuario.empleado is not None:
+            empleado = value.usuario.empleado
+
+        area = value.area
+        updates: dict[str, str] = {}
+        if empleado is not None:
+            updates["empleado_nombre"] = empleado.nombre
+        if area is not None:
+            updates["area_nombre"] = area.name
+        if empleado is not None and area is not None:
+            updates["codigo"] = build_onboarding_solicitud_codigo(area.name, empleado.nombre)
+
+        if not updates:
+            return result
+
+        return result.model_copy(update=updates)
 
 
 class SolicitudEstadoUpdate(BaseModel):

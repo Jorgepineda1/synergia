@@ -18,6 +18,7 @@ from src.models.item import Item
 from src.models.proceso_onboarding import ProcesoOnboarding
 from src.models.role import Role
 from src.models.user import User
+from src.services.solicitud_codigo import build_onboarding_solicitud_codigo
 from src.services.user_service import create_user as create_user_service
 from src.settings.database import SessionLocal, engine, get_db
 from src.settings.security import hash_password
@@ -99,6 +100,10 @@ def test_onboarding_flow_by_resource_routes(client: TestClient, db_session: Sess
     assert created_body["plantilla_id"] == plantilla_response.json()["id"]
     assert created_body["estado"] == "registrado"
     assert created_body["empleado"]["jefe"]["id"] == fixture["jefe_empleado_id"]
+    area = db_session.get(Area, fixture["area_id"])
+    expected_codigo = build_onboarding_solicitud_codigo(area.name, "Colaborador Deep Test")
+    assert created_body["codigo_proceso"] == expected_codigo
+    assert str(proceso_id) not in created_body["codigo_proceso"]
 
     _attach_user_to_created_employee(db_session, empleado_id, fixture["target_user"])
 
@@ -214,6 +219,11 @@ def test_onboarding_flow_by_resource_routes(client: TestClient, db_session: Sess
     assert solicitudes.status_code == 200, solicitudes.text
     solicitud_id = solicitudes.json()["items"][0]["id"]
     assert solicitudes.json()["items"][0]["onboarding_id"] == proceso_id
+    area = db_session.get(Area, fixture["area_id"])
+    expected_codigo = build_onboarding_solicitud_codigo(area.name, "Colaborador Deep Test")
+    assert solicitudes.json()["items"][0]["codigo"] == expected_codigo
+    assert solicitudes.json()["items"][0]["empleado_nombre"] == "Colaborador Deep Test"
+    assert str(proceso_id) not in solicitudes.json()["items"][0]["codigo"]
 
     solicitud_detail = client.get(
         f"/api/solicitudes/area/{solicitud_id}",
@@ -221,6 +231,7 @@ def test_onboarding_flow_by_resource_routes(client: TestClient, db_session: Sess
     )
     assert solicitud_detail.status_code == 200, solicitud_detail.text
     assert solicitud_detail.json()["id"] == solicitud_id
+    assert solicitud_detail.json()["codigo"] == expected_codigo
 
     solicitud_items = client.get(
         f"/api/solicitudes/area/{solicitud_id}/items",

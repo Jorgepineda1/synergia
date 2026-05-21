@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from fastapi import HTTPException
 from fastapi_pagination import Page
 from fastapi_pagination.ext.sqlalchemy import paginate
@@ -12,6 +14,7 @@ from src.models.role import Role
 from src.models.user import User
 from src.schemas.user import UserUpdate
 from src.services.role_service import get_role_by_id
+from src.services.email import notify_registration_email
 from src.settings.security import hash_password
 
 
@@ -73,6 +76,7 @@ def create_user(
     tipo_documento: DocumentType | None = None,
     numero_documento: str | None = None,
     jefe_id: int | None = None,
+    send_registration_email: bool = True,
 ) -> User:
     if db.scalar(select(User).where(User.username == username)):
         raise HTTPException(status_code=409, detail="El username ya existe")
@@ -98,6 +102,7 @@ def create_user(
         full_name=full_name,
         hashed_password=hash_password(password),
         is_active=is_active,
+        email_verified_at=datetime.utcnow() if is_active else None,
         role=role,
         cargo=cargo,
         empleado=empleado,
@@ -108,8 +113,17 @@ def create_user(
     _ensure_single_area_operator(db, user)
     _sync_area_responsable_for_operator(db, user)
     db.commit()
-    return get_user_by_id(db, user.id)
-  
+    created = get_user_by_id(db, user.id)
+    if send_registration_email and created.email_verified_at is not None:
+        notify_registration_email(
+            email=created.email,
+            full_name=created.full_name,
+            username=created.username,
+            role_name=created.role.name if created.role else None,
+        )
+    return created
+
+
 def update_user(
     db: Session,
     *,

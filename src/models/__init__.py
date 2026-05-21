@@ -9,6 +9,7 @@ from src.models.historia_solicitud import HistoriaSolicitud
 from src.models.item import Item
 from src.models.role import Role, roles_permisos
 from src.models.solicitud import Solicitud
+from src.models.email_verification_token import EmailVerificationToken
 from src.models.user import User
 from src.models.permiso import Permiso
 from src.models.plantilla_item import PlantillaItem

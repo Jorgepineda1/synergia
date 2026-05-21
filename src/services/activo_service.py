@@ -8,9 +8,11 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 from sqlalchemy.exc import OperationalError
 
+from src.services.puesto_fisico_serial import is_puesto_fisico_activo
 from src.models.activo import Activo
 from src.models.activo_solicitud import ActivoSolicitud
 from src.models.item import Item
+from src.models.proceso_onboarding import ProcesoOnboarding
 from src.models.solicitud import Solicitud
 from src.models.solicitud_item import SolicitudItem
 from src.models.user import User
@@ -34,8 +36,11 @@ def list_activos_service(
         select(ActivoSolicitud)
         .options(
             selectinload(ActivoSolicitud.activo).selectinload(Activo.item).selectinload(Item.area),
-            selectinload(ActivoSolicitud.solicitud).selectinload(Solicitud.usuario),
+            selectinload(ActivoSolicitud.solicitud).selectinload(Solicitud.usuario).selectinload(User.empleado),
             selectinload(ActivoSolicitud.solicitud).selectinload(Solicitud.area),
+            selectinload(ActivoSolicitud.solicitud)
+            .selectinload(Solicitud.proceso)
+            .selectinload(ProcesoOnboarding.empleado),
             selectinload(ActivoSolicitud.solicitud).selectinload(Solicitud.items).selectinload(SolicitudItem.item).selectinload(Item.area),
         )
         .join(Activo, ActivoSolicitud.activo_id == Activo.id)
@@ -75,8 +80,11 @@ def get_activo_solicitud_service(
         select(ActivoSolicitud)
         .options(
             selectinload(ActivoSolicitud.activo).selectinload(Activo.item).selectinload(Item.area),
-            selectinload(ActivoSolicitud.solicitud).selectinload(Solicitud.usuario),
+            selectinload(ActivoSolicitud.solicitud).selectinload(Solicitud.usuario).selectinload(User.empleado),
             selectinload(ActivoSolicitud.solicitud).selectinload(Solicitud.area),
+            selectinload(ActivoSolicitud.solicitud)
+            .selectinload(Solicitud.proceso)
+            .selectinload(ProcesoOnboarding.empleado),
             selectinload(ActivoSolicitud.solicitud).selectinload(Solicitud.items).selectinload(SolicitudItem.item).selectinload(Item.area),
         )
         .join(Activo, ActivoSolicitud.activo_id == Activo.id)
@@ -108,6 +116,17 @@ def assign_activos_service(
     )
     if len(activos) != len(unique_activo_ids):
         raise HTTPException(status_code=404, detail="Uno o más activos no fueron encontrados")
+
+    puesto_fisicos = [activo for activo in activos if is_puesto_fisico_activo(activo)]
+    if puesto_fisicos:
+        serials = ", ".join(activo.serial or f"#{activo.id}" for activo in puesto_fisicos)
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                f"Los puestos físicos ({serials}) solo se asignan desde "
+                "RRHH → Puestos físicos en el plano interactivo"
+            ),
+        )
 
     unavailable = [activo for activo in activos if activo.estado != "disponible"]
     if unavailable:

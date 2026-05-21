@@ -11,6 +11,7 @@ from src.models.area import Area
 from src.models.cargos import Cargo
 from src.models.role import Role
 from src.models.user import User
+from src.services.puesto_fisico_service import is_servicios_generales_area_name
 from src.settings.database import get_db
 from src.settings.security import unauthorized_exception, verify_password
 
@@ -48,6 +49,7 @@ def get_current_user(
             selectinload(User.role).selectinload(Role.permisos),
             selectinload(User.empleado),
             selectinload(User.cargo).selectinload(Cargo.area),
+            selectinload(User.area).selectinload(Area.gerencia),
         )
         .where(User.username == credentials.username)
     )
@@ -62,6 +64,16 @@ def get_current_user(
         raise unauthorized_exception()
     if not user.state:
         raise HTTPException(status_code=403, detail="Usuario eliminado")
+    from src.settings.schema_compat import email_verification_schema_ready
+
+    if email_verification_schema_ready(db.get_bind()) and user.email_verified_at is None:
+        raise HTTPException(
+            status_code=403,
+            detail=(
+                "Debes confirmar tu correo antes de usar la aplicación. "
+                "Revisa tu bandeja de entrada o solicita un nuevo enlace."
+            ),
+        )
     if not user.is_active:
         raise HTTPException(status_code=403, detail="Usuario inactivo")
     _apply_db_auth_context(db, user)
@@ -114,5 +126,62 @@ def require_permissions(*permission_names: str) -> Callable[[User], User]:
                 ),
             )
         return current_user
+
+    return dependency
+
+
+def _resolve_user_area(db: Session, user: User) -> Area | None:
+    if user.area is not None:
+        return user.area
+    if user.area_id is None:
+        return None
+    return db.get(Area, user.area_id)
+
+
+def user_can_read_puestos(db: Session, user: User) -> bool:
+    if has_permission(user, "puestos.read"):
+        return True
+    role_name = user.role.name if user.role else None
+    if role_name in ("ROOT", "RRHH"):
+        return True
+    if role_name != "OPERADOR_AREA":
+        return False
+    area = _resolve_user_area(db, user)
+    return area is not None and area.state and is_servicios_generales_area_name(area.name)
+
+
+def user_can_assign_puestos(db: Session, user: User) -> bool:
+    if has_permission(user, "puestos.assign"):
+        return True
+    role_name = user.role.name if user.role else None
+    return role_name in ("ROOT", "RRHH")
+
+
+def require_puestos_read() -> Callable[[User], User]:
+    def dependency(
+        current_user: Annotated[User, Depends(get_current_user)],
+        db: Annotated[Session, Depends(get_db)],
+    ) -> User:
+        if user_can_read_puestos(db, current_user):
+            return current_user
+        raise HTTPException(
+            status_code=403,
+            detail="Se requiere rol RRHH, permiso puestos.read o ser operador de Servicios Generales",
+        )
+
+    return dependency
+
+
+def require_puestos_assign() -> Callable[[User], User]:
+    def dependency(
+        current_user: Annotated[User, Depends(get_current_user)],
+        db: Annotated[Session, Depends(get_db)],
+    ) -> User:
+        if user_can_assign_puestos(db, current_user):
+            return current_user
+        raise HTTPException(
+            status_code=403,
+            detail="Se requiere rol RRHH o permiso puestos.assign para asignar puestos físicos",
+        )
 
     return dependency

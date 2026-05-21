@@ -15,10 +15,13 @@ from src.routes.items import router as items_router
 from src.routes.permisos import router as permisos_router
 from src.routes.plantillas_onboarding import router as plantillas_onboarding_router
 from src.routes.procesos_onboarding import router as procesos_onboarding_router
+from src.routes.puestos_fisicos import router as puestos_fisicos_router
 from src.routes.roles import router as roles_router
 from src.routes.solicitudes import router as solicitudes_router
 from src.routes.users import router as users_router
 from src.settings.config import settings
+from src.settings.database import engine
+from src.settings.schema_compat import ensure_auth_email_schema, ensure_puestos_permissions_for_rrhh
 
 app = FastAPI(
     title=settings.app_name,
@@ -52,6 +55,11 @@ app.include_router(empleados_router, prefix="/api/empleados", tags=["empleados"]
 app.include_router(procesos_onboarding_router, prefix="/api/procesos-onboarding", tags=["procesos_onboarding"])
 app.include_router(solicitudes_router, prefix="/api/solicitudes", tags=["solicitudes"])
 app.include_router(activos_router, prefix="/api/activos", tags=["activos"])
+app.include_router(
+    puestos_fisicos_router,
+    prefix="/api/puestos-fisicos",
+    tags=["puestos_fisicos"],
+)
 app.include_router(items_router, prefix="/api/items", tags=["items"])
 app.include_router(
     plantillas_onboarding_router,
@@ -65,3 +73,12 @@ app.include_router(
 )
 
 add_pagination(app)
+
+
+@app.on_event("startup")
+def _ensure_database_auth_schema() -> None:
+    try:
+        ensure_auth_email_schema(engine)
+        ensure_puestos_permissions_for_rrhh(engine)
+    except Exception as exc:
+        print(f"[startup] No se pudo verificar esquema de auth/email: {exc}")

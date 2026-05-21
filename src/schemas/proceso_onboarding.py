@@ -1,6 +1,6 @@
 from datetime import date, datetime
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from src.models.empleado import DocumentType
 from src.models.proceso_onboarding import EstadoProcesoOnboarding
@@ -42,6 +42,29 @@ class ProcesoOnboardingRead(BaseModel):
     empleado: ProcesoOnboardingEmpleadoRead
 
     model_config = {"from_attributes": True}
+
+    @model_validator(mode="wrap")
+    @classmethod
+    def enrich_onboarding_codigo(cls, value, handler):
+        from src.models.proceso_onboarding import ProcesoOnboarding
+        from src.services.solicitud_codigo import build_onboarding_solicitud_codigo
+
+        result = handler(value)
+        if not isinstance(value, ProcesoOnboarding):
+            return result
+
+        empleado = value.empleado
+        area = empleado.cargo.area if empleado and empleado.cargo else None
+        if empleado is None or area is None:
+            return result
+
+        return result.model_copy(
+            update={
+                "codigo_proceso": build_onboarding_solicitud_codigo(
+                    area.name, empleado.nombre
+                ),
+            }
+        )
 
 
 class ProcesoOnboardingEstadoUpdate(BaseModel):

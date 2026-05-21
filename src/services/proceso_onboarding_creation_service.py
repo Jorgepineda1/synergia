@@ -1,6 +1,3 @@
-from datetime import datetime
-from secrets import token_hex
-
 from fastapi import HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -13,6 +10,10 @@ from src.models.user import User
 from src.schemas.proceso_onboarding import ProcesoOnboardingCreate
 from src.services.plantilla_onboarding_service import get_active_plantilla_for_cargo
 from src.services.proceso_onboarding_query_service import get_proceso_onboarding_by_id_service
+from src.services.solicitud_codigo import (
+    build_onboarding_solicitud_codigo,
+    generate_unique_proceso_codigo,
+)
 from src.services.solicitud_service import create_solicitudes_for_onboarding_service
 
 
@@ -58,8 +59,13 @@ def create_proceso_onboarding_service(
     )
     db.add(empleado)
 
+    codigo_prefix = build_onboarding_solicitud_codigo(area.name, payload.nombre)
+    try:
+        codigo_proceso = generate_unique_proceso_codigo(db, codigo_prefix)
+    except ValueError as exc:
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
     proceso = ProcesoOnboarding(
-        codigo_proceso=_generate_unique_process_code(db),
+        codigo_proceso=codigo_proceso,
         empleado=empleado,
         plantilla=plantilla,
         fecha_ingreso=payload.fecha_ingreso,
@@ -78,21 +84,6 @@ def _get_jefe(db: Session, jefe_id: int | None) -> Empleado | None:
     if jefe is None:
         raise HTTPException(status_code=404, detail="Jefe no encontrado")
     return jefe
-
-
-def _generate_unique_process_code(db: Session) -> str:
-    prefix = datetime.utcnow().strftime("ONB-%Y%m%d")
-    for _ in range(10):
-        candidate = f"{prefix}-{token_hex(3).upper()}"
-        exists = db.scalar(
-            select(ProcesoOnboarding.id).where(ProcesoOnboarding.codigo_proceso == candidate)
-        )
-        if exists is None:
-            return candidate
-    raise HTTPException(
-        status_code=500,
-        detail="No fue posible generar un código único para el proceso",
-    )
 
 
 def _resolve_employee_email(payload: ProcesoOnboardingCreate) -> str:

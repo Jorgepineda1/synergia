@@ -16,6 +16,14 @@ class Settings(BaseSettings):
     smtp_port: int = 587
     smtp_user: str = "your_email@gmail.com"
     smtp_password: str = "your_password"
+    smtp_from_name: str = "Onboarding Manager"
+
+    public_app_url: str = "http://localhost:3000"
+    auth_emails_enabled: bool = True
+
+    self_register_enabled: bool = True
+    self_register_role_name: str = "RRHH"
+    email_verification_hours: int = 24
 
     model_config = SettingsConfigDict(
         env_file=".env",

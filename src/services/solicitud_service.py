@@ -1,5 +1,4 @@
 from datetime import date, datetime, timedelta
-from secrets import token_hex
 from itertools import groupby
 
 from fastapi import HTTPException
@@ -24,13 +23,19 @@ from src.models.solicitud_item import SolicitudItem
 from src.models.user import User
 from src.schemas.solicitud import SolicitudCreate, SolicitudEstadoEnum, SolicitudItemCreate, SolicitudItemUpdate
 from src.services.area_scope_service import get_user_area, get_user_area_employee_ids
+from src.services.solicitud_codigo import (
+    build_onboarding_solicitud_codigo,
+    generate_unique_solicitud_codigo,
+    normalize_codigo_part,
+)
+from src.services.puesto_fisico_serial import is_puesto_fisico_activo
 
 
 SOLICITUD_LOAD_OPTIONS = (
-    selectinload(Solicitud.usuario),
+    selectinload(Solicitud.usuario).selectinload(User.empleado),
     selectinload(Solicitud.creador),
     selectinload(Solicitud.area),
-    selectinload(Solicitud.proceso),
+    selectinload(Solicitud.proceso).selectinload(ProcesoOnboarding.empleado),
     selectinload(Solicitud.items).selectinload(SolicitudItem.item).selectinload(Item.area),
 )
 
@@ -80,7 +85,9 @@ def create_area_solicitud_service(
 
     responsable_id = area.id_responsable or user.id
     solicitud = Solicitud(
-        codigo=_generate_unique_solicitud_code(db, f"SOL-AREA-{area.id}"),
+        codigo=generate_unique_solicitud_codigo(
+            db, f"SOL-{normalize_codigo_part(area.name, max_len=22)}"
+        ),
         onboarding_id=None,
         area_id=area.id,
         descripcion=payload.descripcion,
@@ -427,9 +434,136 @@ def update_solicitud_item_estado_service(
     return get_solicitud_item_area_service(db, user, solicitud_item_id)
 
 
+def _parse_activo_entrega_payload(activo_payload) -> tuple[int, str | None, bool]:
+    if isinstance(activo_payload, dict):
+        return (
+            activo_payload["solicitud_item_id"],
+            activo_payload.get("serial"),
+            activo_payload.get("entregar", True),
+        )
+    return (
+        activo_payload.solicitud_item_id,
+        activo_payload.serial,
+        activo_payload.entregar,
+    )
+
+
+def _pending_activo_solicitudes_by_item_id(
+    db: Session, solicitud_id: int
+) -> dict[int, list[ActivoSolicitud]]:
+    rows = db.scalars(
+        select(ActivoSolicitud)
+        .join(Activo, Activo.id == ActivoSolicitud.activo_id)
+        .options(selectinload(ActivoSolicitud.activo))
+        .where(
+            ActivoSolicitud.solicitud_id == solicitud_id,
+            ActivoSolicitud.estado != "entregado",
+        )
+        .order_by(ActivoSolicitud.id)
+    ).all()
+    pending: dict[int, list[ActivoSolicitud]] = {}
+    for row in rows:
+        if row.activo is None:
+            continue
+        pending.setdefault(row.activo.item_id, []).append(row)
+    return pending
+
+
+def _ensure_serial_unique(
+    db: Session, serial: str, *, exclude_activo_id: int | None = None
+) -> None:
+    stmt = select(Activo.id).where(Activo.serial == serial)
+    if exclude_activo_id is not None:
+        stmt = stmt.where(Activo.id != exclude_activo_id)
+    if db.scalar(stmt) is not None:
+        raise HTTPException(
+            status_code=409,
+            detail=f"El serial {serial} ya está registrado para otro activo",
+        )
+
+
+def _apply_entregas_from_payload(
+    db: Session,
+    solicitud: Solicitud,
+    activos: list,
+    user: User,
+) -> None:
+    pending_by_item = _pending_activo_solicitudes_by_item_id(db, solicitud.id)
+
+    for activo_payload in activos:
+        solicitud_item_id, serial, entregar = _parse_activo_entrega_payload(activo_payload)
+        if not entregar:
+            continue
+
+        solicitud_item = db.get(SolicitudItem, solicitud_item_id)
+        if solicitud_item is None or solicitud_item.solicitud_id != solicitud.id:
+            raise HTTPException(
+                status_code=404,
+                detail=f"Item de solicitud {solicitud_item_id} no encontrado en esta solicitud",
+            )
+
+        item = db.get(Item, solicitud_item.item_id)
+        if item is not None and item.tipo_item == "puesto":
+            raise HTTPException(
+                status_code=409,
+                detail="Los puestos físicos se asignan únicamente desde RRHH → Puestos físicos",
+            )
+        serial_clean = (serial or "").strip() or None
+        if item is not None and item.requiere_serial and not serial_clean:
+            raise HTTPException(
+                status_code=400,
+                detail=f"El ítem «{item.nombre}» requiere serial para marcarlo como entregado",
+            )
+
+        pending = pending_by_item.setdefault(solicitud_item.item_id, [])
+        if pending:
+            as_record = pending.pop(0)
+            activo = as_record.activo
+            if activo is None:
+                raise HTTPException(status_code=500, detail="Activo vinculado no encontrado")
+            if serial_clean:
+                _ensure_serial_unique(db, serial_clean, exclude_activo_id=activo.id)
+                activo.serial = serial_clean
+            activo.estado = "asignado"
+            as_record.estado = "entregado"
+            as_record.fecha_entrega = date.today()
+            continue
+
+        if serial_clean:
+            _ensure_serial_unique(db, serial_clean)
+        new_activo = Activo(
+            item_id=solicitud_item.item_id,
+            serial=serial_clean,
+            estado="asignado",
+        )
+        db.add(new_activo)
+        db.flush()
+        db.add(
+            ActivoSolicitud(
+                solicitud_id=solicitud.id,
+                activo_id=new_activo.id,
+                estado="entregado",
+                fecha_entrega=date.today(),
+            )
+        )
+
+    db.flush()
+    delivered_by_item = count_delivered_activos_by_item(db, solicitud.id)
+    update_solicitud_items_from_deliveries(
+        db,
+        solicitud.id,
+        delivered_by_item,
+        user,
+        observacion="Entrega de activos",
+    )
+
+
 def _create_activos_for_solicitud_items(db: Session, solicitud: Solicitud) -> None:
     """Create Activo records for all items in a solicitud with NULL serial when transitioning to en_proceso."""
     for solicitud_item in solicitud.items:
+        item = db.get(Item, solicitud_item.item_id)
+        if item is not None and item.tipo_item == "puesto":
+            continue
         # Create one activo per quantity requested
         for _ in range(solicitud_item.cantidad_solicitada):
             new_activo = Activo(item_id=solicitud_item.item_id, serial=None, estado="en_proceso")
@@ -452,6 +586,8 @@ def _update_activo_solicitud_estado(db: Session, solicitud_id: int, new_estado: 
     ).all()
     
     for as_record in activo_solicitudes:
+        if as_record.activo is not None and is_puesto_fisico_activo(as_record.activo):
+            continue
         # Map solicitud estado to activo_solicitud estado
         if new_estado == SolicitudEstadoEnum.ENTREGADO.value:
             as_record.estado = "entregado"
@@ -517,70 +653,8 @@ def update_solicitud_estado_service(
 
     # If entrega and activos payload provided, create Activo and ActivoSolicitud records
     if estado_nuevo == SolicitudEstadoEnum.ENTREGADO.value:
-        print(f"[DEBUG] ENTREGADO: activos payload = {activos}")
-        # If activos payload provided, create Activo and ActivoSolicitud records
         if activos:
-            # Get existing ActivoSolicitud records (created in en_proceso)
-            existing_enlaces = db.scalars(
-                select(ActivoSolicitud).where(ActivoSolicitud.solicitud_id == solicitud.id)
-            ).all()
-            
-            created_activo_ids: list[int] = []
-            enlace_idx = 0
-            for a in activos:
-                try:
-                    # Handle both dict and ActivoEntrega object formats
-                    solicitud_item_id = a.get("solicitud_item_id") if isinstance(a, dict) else a.solicitud_item_id
-                except Exception:
-                    continue
-                # Check entregar flag
-                entregar_flag = a.get("entregar", True) if isinstance(a, dict) else a.entregar
-                if not entregar_flag:
-                    continue
-                solicitud_item = db.get(SolicitudItem, solicitud_item_id)
-                if solicitud_item is None or solicitud_item.solicitud_id != solicitud.id:
-                    raise HTTPException(status_code=404, detail=f"Item de solicitud {solicitud_item_id} no encontrado en esta solicitud")
-
-                # Get serial from dict or object
-                serial = a.get("serial") if isinstance(a, dict) else a.serial
-                # check serial uniqueness if provided (only for new activos, not for existing ones being updated)
-
-                # If there are existing activos from en_proceso, update them with serials
-                if enlace_idx < len(existing_enlaces):
-                    as_record = existing_enlaces[enlace_idx]
-                    if as_record.activo is not None:
-                        print(f"[DEBUG] Actualizando activo {as_record.activo_id} con serial {serial}")
-                        as_record.activo.serial = serial
-                        as_record.activo.estado = "asignado"
-                        db.flush()  # Flush each update individually to avoid UNIQUE constraint issues
-                    as_record.estado = "entregado"
-                    as_record.fecha_entrega = date.today()
-                    created_activo_ids.append(as_record.activo_id)
-                    enlace_idx += 1
-                else:
-                    # For new activos, check serial uniqueness
-                    if serial:
-                        exists = db.scalar(select(Activo.id).where(Activo.serial == serial))
-                        if exists is not None:
-                            raise HTTPException(status_code=409, detail=f"Serial {serial} ya existe para otro activo")
-                    # No more existing activos, create new ones
-                    new_activo = Activo(item_id=solicitud_item.item_id, serial=serial, estado="asignado")
-                    db.add(new_activo)
-                    db.flush()
-                    db.add(
-                        ActivoSolicitud(
-                            solicitud_id=solicitud.id,
-                            activo_id=new_activo.id,
-                            estado="entregado",
-                            fecha_entrega=date.today(),
-                        )
-                    )
-                    created_activo_ids.append(new_activo.id)
-
-            # After creating/updating activos, update solicitud items delivery counts
-            db.flush()
-            delivered_by_item = count_delivered_activos_by_item(db, solicitud.id)
-            update_solicitud_items_from_deliveries(db, solicitud.id, delivered_by_item, user, observacion="Entrega de activos")
+            _apply_entregas_from_payload(db, solicitud, activos, user)
         else:
             # No activos payload provided; create activos with NULL serials and mark them as entregado
             existing_activos_count = db.scalar(
@@ -659,8 +733,15 @@ def create_solicitudes_for_onboarding_service(
         area = rows[0].item.area
         responsable_id = area.id_responsable or created_by.id
         fecha_limite = max(proceso.fecha_ingreso + timedelta(days=row.sla_dias) for row in rows)
+        empleado = proceso.empleado
+        if empleado is None:
+            raise HTTPException(
+                status_code=500,
+                detail="El proceso de onboarding no tiene empleado asociado",
+            )
+        codigo_prefix = build_onboarding_solicitud_codigo(area.name, empleado.nombre)
         solicitud = Solicitud(
-            codigo=_generate_unique_solicitud_code(db, f"SOL-{proceso.id}-{area.id}"),
+            codigo=generate_unique_solicitud_codigo(db, codigo_prefix),
             onboarding_id=proceso.id,
             area_id=area.id,
             descripcion=f"Solicitud de onboarding para el área {area.name}",
@@ -694,15 +775,6 @@ def create_solicitudes_for_onboarding_service(
             )
         solicitudes.append(solicitud)
     return solicitudes
-
-
-def _generate_unique_solicitud_code(db: Session, prefix: str) -> str:
-    for _ in range(10):
-        candidate = f"{prefix}-{token_hex(2).upper()}"
-        exists = db.scalar(select(Solicitud.id).where(Solicitud.codigo == candidate))
-        if exists is None:
-            return candidate
-    raise HTTPException(status_code=500, detail="No fue posible generar el código de solicitud")
 
 
 def _validate_item_for_area(db: Session, item_id: int, area_id: int | None) -> None:
