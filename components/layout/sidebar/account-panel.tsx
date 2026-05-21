@@ -1,11 +1,13 @@
 "use client";
 
+import { useMemo } from "react";
+
 import type { UserSession } from "@/lib/types/user";
 
 import { ChevronIcon, LogoutIcon } from "@/components/layout/sidebar/icons";
 import { SidebarMenuItemButton } from "@/components/layout/sidebar/menu-item-button";
-import { getInitials } from "@/components/layout/sidebar/utils";
-import type { NavMenu } from "@/components/layout/top-nav/types";
+import { getInitials, resolveActiveHref } from "@/components/layout/sidebar/utils";
+import { isLinkItem, type NavMenu } from "@/components/layout/top-nav/types";
 
 type SidebarAccountPanelProps = {
   currentUser: UserSession;
@@ -26,6 +28,15 @@ export function SidebarAccountPanel({
   onNavigate,
   onLogout
 }: SidebarAccountPanelProps) {
+  const activeHref = useMemo(
+    () =>
+      resolveActiveHref(
+        pathname,
+        accountMenu.items.filter(isLinkItem).map((item) => item.href)
+      ),
+    [accountMenu.items, pathname]
+  );
+
   return (
     <div className="relative z-10 border-t border-black/5 bg-[linear-gradient(180deg,#f8fbfc_0%,#eef5f7_100%)] p-4">
       <button
@@ -68,7 +79,7 @@ export function SidebarAccountPanel({
             <SidebarMenuItemButton
               key={item.label}
               item={item}
-              pathname={pathname}
+              activeHref={activeHref}
               onNavigate={onNavigate}
             />
           ))}

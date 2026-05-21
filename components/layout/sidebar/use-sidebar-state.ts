@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useState } from "react";
 
 import type { NavMenu } from "@/components/layout/top-nav/types";
-import { getItemActive } from "@/components/layout/sidebar/utils";
 
 const defaultOpenSections = {
   admin: false,

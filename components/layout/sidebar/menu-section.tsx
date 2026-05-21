@@ -1,7 +1,10 @@
 "use client";
 
+import { useMemo } from "react";
+
 import { SidebarMenuItemButton } from "@/components/layout/sidebar/menu-item-button";
-import type { NavMenu } from "@/components/layout/top-nav/types";
+import { resolveActiveHref } from "@/components/layout/sidebar/utils";
+import { isLinkItem, type NavMenu } from "@/components/layout/top-nav/types";
 
 type SidebarMenuSectionProps = {
   menu: NavMenu;
@@ -16,6 +19,15 @@ export function SidebarMenuSection({
   compact = false,
   onNavigate
 }: SidebarMenuSectionProps) {
+  const activeHref = useMemo(
+    () =>
+      resolveActiveHref(
+        pathname,
+        menu.items.filter(isLinkItem).map((item) => item.href)
+      ),
+    [menu.items, pathname]
+  );
+
   if (compact) {
     return (
       <section className="rounded-[1.75rem] border border-black/5 bg-sand/55 p-2">
@@ -24,7 +36,7 @@ export function SidebarMenuSection({
             <SidebarMenuItemButton
               key={item.label}
               item={item}
-              pathname={pathname}
+              activeHref={activeHref}
               compact
               onNavigate={onNavigate}
             />
@@ -40,7 +52,7 @@ export function SidebarMenuSection({
         <SidebarMenuItemButton
           key={item.label}
           item={item}
-          pathname={pathname}
+          activeHref={activeHref}
           onNavigate={onNavigate}
         />
       ))}

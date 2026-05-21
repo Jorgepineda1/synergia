@@ -3,7 +3,6 @@
 import Link from "next/link";
 
 import { getMenuItemIcon } from "@/components/layout/sidebar/icons";
-import { getItemActive } from "@/components/layout/sidebar/utils";
 import {
   isLinkItem,
   type MenuItem
@@ -11,18 +10,18 @@ import {
 
 type SidebarMenuItemButtonProps = {
   item: MenuItem;
-  pathname?: string;
+  activeHref?: string | null;
   compact?: boolean;
   onNavigate?: () => void;
 };
 
 export function SidebarMenuItemButton({
   item,
-  pathname,
+  activeHref = null,
   compact = false,
   onNavigate
 }: SidebarMenuItemButtonProps) {
-  const active = getItemActive(pathname, item.href);
+  const active = Boolean(item.href && activeHref === item.href);
   const containerClasses = compact
     ? `group flex h-12 w-12 items-center justify-center rounded-2xl border transition ${
         active

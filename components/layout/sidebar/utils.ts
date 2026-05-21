@@ -1,9 +1,37 @@
 import type { MenuItem } from "@/components/layout/top-nav/types";
 
-export function getItemActive(pathname: string | undefined, href?: string) {
+export function resolveActiveHref(
+  pathname: string | undefined,
+  hrefs: string[]
+): string | null {
+  if (!pathname) return null;
+
+  const uniqueHrefs = [...new Set(hrefs.filter(Boolean))].sort(
+    (left, right) => right.length - left.length
+  );
+
+  for (const href of uniqueHrefs) {
+    if (pathname === href || pathname.startsWith(`${href}/`)) {
+      return href;
+    }
+  }
+
+  return null;
+}
+
+export function getItemActive(
+  pathname: string | undefined,
+  href?: string,
+  allHrefs?: string[]
+) {
   if (!pathname || !href) return false;
 
-  return pathname === href || pathname.startsWith(`${href}/`);
+  if (allHrefs && allHrefs.length > 0) {
+    return resolveActiveHref(pathname, allHrefs) === href;
+  }
+
+  if (pathname === href) return true;
+  return pathname.startsWith(`${href}/`);
 }
 
 export function getInitials(name: string | null | undefined, username: string) {
