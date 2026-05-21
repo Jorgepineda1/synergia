@@ -17,6 +17,10 @@ export function RegisterFormCard() {
           <h2 className="mt-2 text-3xl font-semibold tracking-tight text-ink">
             Datos del usuario
           </h2>
+          <p className="mt-2 text-sm text-brand-gray">
+            Recibirás un correo con un enlace para verificar tu cuenta. Debes confirmarlo antes de
+            iniciar sesión.
+          </p>
         </div>
 
         {error ? (

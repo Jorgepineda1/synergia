@@ -86,6 +86,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           access={{
             canViewAdmin: session.canViewAdmin,
             canViewHr: session.canViewHr,
+            canReadPuestos: session.canReadPuestos,
+            canViewSgPuestos: session.canViewSgPuestos,
             canViewAreaOperator: session.canViewAreaOperator,
             canViewJefeArea: session.canViewJefeArea
           }}

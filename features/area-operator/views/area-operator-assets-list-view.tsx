@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { useAreaOperatorModuleContext } from "@/features/area-operator/area-operator-module-provider";
 import { Panel } from "@/components/ui/panel";
 import { PillBadge } from "@/components/ui/pill-badge";
@@ -9,9 +10,11 @@ import { TableFilterDropdown } from "@/components/ui/table-filter-dropdown";
 import * as areaOperatorService from "@/lib/services/area-operator";
 import { useAuthSession } from "@/hooks/use-auth-session";
 import type { ActivoSolicitud } from "@/lib/types/area-operator";
+import { setAreaOperatorReturnPath } from "@/lib/area-operator/navigation";
 import { AssetDetailModal } from "./area-operator-asset-detail-modal";
 
 export function AreaOperatorAssetsListView() {
+  const pathname = usePathname();
   const { authHeader } = useAuthSession();
   const { assetsVersion, bumpAssetsVersion } = useAreaOperatorModuleContext();
   const [assets, setAssets] = useState<ActivoSolicitud[]>([]);
@@ -28,6 +31,10 @@ export function AreaOperatorAssetsListView() {
     { value: "contestado", label: "Contestados" },
     { value: "pendiente", label: "Pendientes" },
   ];
+
+  useEffect(() => {
+    setAreaOperatorReturnPath(pathname);
+  }, [pathname]);
 
   useEffect(() => {
     const fetchAssets = async () => {
@@ -67,7 +74,8 @@ export function AreaOperatorAssetsListView() {
       asset.activo?.item?.nombre?.toLowerCase().includes(searchValue) ||
       solicitudItemNames?.toLowerCase().includes(searchValue) ||
       asset.activo?.serial?.toLowerCase().includes(searchValue) ||
-      asset.solicitud?.usuario?.full_name?.toLowerCase().includes(searchValue) ||
+      asset.solicitud?.empleado_nombre?.toLowerCase().includes(searchValue) ||
+      asset.solicitud?.area_nombre?.toLowerCase().includes(searchValue) ||
       asset.solicitud?.area?.name?.toLowerCase().includes(searchValue)
     );
   });
@@ -177,8 +185,14 @@ export function AreaOperatorAssetsListView() {
                   ) : (
                     filteredAssets.map((asset) => {
                       const solicitud = asset.solicitud;
-                      const empleadoNombre = solicitud?.usuario?.full_name || (solicitud ? `Empleado #${solicitud.usuario_id}` : "-");
-                      const areaNombre = solicitud?.area?.name || asset.activo?.item?.area?.name || (solicitud?.area_id ? `Área #${solicitud.area_id}` : "-");
+                      const empleadoNombre =
+                        solicitud?.empleado_nombre ||
+                        (solicitud?.onboarding_id ? "Colaborador sin nombre" : "-");
+                      const areaNombre =
+                        solicitud?.area_nombre ??
+                        solicitud?.area?.name ??
+                        asset.activo?.item?.area?.name ??
+                        "-";
 
                       return (
                         <tr key={asset.id} className="border-b border-gray-200 hover:bg-gray-50">

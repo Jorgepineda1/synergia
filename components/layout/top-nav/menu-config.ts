@@ -4,6 +4,8 @@ type MenuContext = {
   access: {
     canViewAdmin: boolean;
     canViewHr: boolean;
+    canReadPuestos: boolean;
+    canViewSgPuestos: boolean;
     canViewAreaOperator: boolean;
     canViewJefeArea: boolean;
   };
@@ -67,7 +69,7 @@ const PRIMARY_MENU_DEFINITIONS: MenuDefinition[] = [
     id: "rrhh",
     label: "RRHH",
     isVisible: ({ access }) => access.canViewHr,
-    items: () => [
+    items: ({ access }) => [
       {
         href: "/rrhh",
         label: "Empleados",
@@ -77,6 +79,11 @@ const PRIMARY_MENU_DEFINITIONS: MenuDefinition[] = [
         href: "/rrhh/procesos-ingreso",
         label: "Procesos de ingreso",
         description: "Registro de onboarding para nuevos colaboradores"
+      },
+      {
+        href: "/rrhh/puestos-fisicos",
+        label: "Puestos físicos",
+        description: "Plano interactivo y asignación de espacios de trabajo"
       }
     ]
   },
@@ -84,7 +91,7 @@ const PRIMARY_MENU_DEFINITIONS: MenuDefinition[] = [
     id: "area-operator",
     label: "Operador de Área",
     isVisible: ({ access }) => access.canViewAreaOperator,
-    items: () => [
+    items: ({ access }) => [
       {
         href: "/area-operator",
         label: "Dashboard",
@@ -104,7 +111,16 @@ const PRIMARY_MENU_DEFINITIONS: MenuDefinition[] = [
         href: "/area-operator/activos",
         label: "Activo",
         description: "Gestión de activos del área"
-      }
+      },
+      ...(access.canViewSgPuestos
+        ? [
+            {
+              href: "/area-operator/puestos-fisicos",
+              label: "Puestos físicos",
+              description: "Plano interactivo y asignación de espacios"
+            }
+          ]
+        : [])
     ]
   },
   {

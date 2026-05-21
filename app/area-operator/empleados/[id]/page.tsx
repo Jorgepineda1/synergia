@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { useParams } from "next/navigation";
+import { AreaOperatorBackNav } from "@/features/area-operator/components/area-operator-back-nav";
 import { Panel } from "@/components/ui/panel";
 import { useAuthSession } from "@/hooks/use-auth-session";
 import * as areaOperatorService from "@/lib/services/area-operator";
@@ -44,12 +44,7 @@ export default function AreaOperatorEmployeeDetailPage() {
   return (
     <section className="grid gap-6">
       <div>
-        <Link
-          href="/area-operator/empleados"
-          className="text-sm font-medium text-brand-primary hover:underline"
-        >
-          ← Volver a empleados del área
-        </Link>
+        <AreaOperatorBackNav />
       </div>
 
       <Panel title="Detalle de empleado">

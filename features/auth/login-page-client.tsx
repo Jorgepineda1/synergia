@@ -5,6 +5,7 @@ import { FormEvent, useEffect, useMemo, useState } from "react";
 
 import { BrandLogo } from "@/components/brand/brand-logo";
 import { LoginFormCard } from "@/features/auth/login-form-card";
+import { ResendVerificationForm } from "@/features/auth/resend-verification-form";
 import { getDefaultAuthenticatedPath } from "@/lib/auth/session-routing";
 import type { LoginRequest } from "@/lib/types/auth";
 import { useAuthSessionContext } from "@/providers/auth-session-provider";
@@ -67,6 +68,14 @@ export function LoginPageClient() {
           setLoginForm={setLoginForm}
           onSubmit={handleLogin}
         />
+        {session.error ? (
+          <div className="mt-4 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+            {session.error}
+          </div>
+        ) : null}
+        {session.error?.toLowerCase().includes("confirmar tu correo") ? (
+          <ResendVerificationForm />
+        ) : null}
       </div>
     </div>
   );

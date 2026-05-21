@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
-import { apiFetch } from "@/lib/http";
+import { register as registerUser } from "@/lib/services/auth";
 import type { RegisterFormState } from "@/features/auth/register/types";
 
 const defaultRegisterForm: RegisterFormState = {
@@ -43,21 +43,21 @@ export function useRegisterForm() {
 
     setLoading(true);
     try {
-      await apiFetch("/api/v1/auth/register", {
-        method: "POST",
-        body: JSON.stringify({
-          username: form.username,
-          email: form.email,
-          full_name: form.fullName || form.username,
-          password: form.password
-        })
+      const response = await registerUser({
+        username: form.username.trim(),
+        email: form.email.trim(),
+        full_name: form.fullName.trim() || form.username.trim(),
+        password: form.password
       });
 
-      setNotice("Usuario creado correctamente. Redirigiendo al login...");
+      setNotice(
+        response.message ||
+          "Cuenta creada. Revisa tu correo y confirma el enlace antes de iniciar sesión."
+      );
       setForm(defaultRegisterForm);
       window.setTimeout(() => {
         router.push("/login");
-      }, 1200);
+      }, 4000);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Error al registrar usuario.");
     } finally {

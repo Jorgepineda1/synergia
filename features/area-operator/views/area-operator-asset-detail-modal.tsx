@@ -146,14 +146,16 @@ export function AssetDetailModal({
                     <p>
                       <span className="font-medium">Estado:</span> {asset.solicitud.estado}
                     </p>
-                    {asset.solicitud.usuario?.full_name && (
+                    {asset.solicitud.empleado_nombre ? (
                       <p>
-                        <span className="font-medium">Empleado:</span> {asset.solicitud.usuario.full_name}
+                        <span className="font-medium">Colaborador:</span>{" "}
+                        {asset.solicitud.empleado_nombre}
                       </p>
-                    )}
-                    {asset.solicitud.area?.name && (
+                    ) : null}
+                    {(asset.solicitud.area_nombre || asset.solicitud.area?.name) && (
                       <p>
-                        <span className="font-medium">Área:</span> {asset.solicitud.area.name}
+                        <span className="font-medium">Área:</span>{" "}
+                        {asset.solicitud.area_nombre ?? asset.solicitud.area?.name}
                       </p>
                     )}
                   </div>

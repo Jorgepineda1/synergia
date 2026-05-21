@@ -1,8 +1,12 @@
 "use client";
 
+import { useEffect } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useAreaOperatorModuleContext } from "@/features/area-operator/area-operator-module-provider";
 import { Panel } from "@/components/ui/panel";
+import { useAuthSession } from "@/hooks/use-auth-session";
+import { setAreaOperatorReturnPath } from "@/lib/area-operator/navigation";
 
 function StatCard({
   title,
@@ -18,28 +22,29 @@ function StatCard({
   return (
     <Link
       href={href}
-      className="surface-card block h-full rounded-3xl border p-4 transition hover:border-brand-primary/35 hover:shadow-lg sm:p-5"
+      className="surface-card block h-full min-h-[9.5rem] rounded-3xl border p-5 transition hover:border-brand-primary/35 hover:shadow-lg sm:min-h-[10.5rem] sm:p-6"
     >
-      <div className="flex h-full flex-col justify-between">
+      <div className="flex h-full flex-col justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-brand-accent">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-accent">
             {title}
           </p>
-          <p className="mt-3 text-4xl font-bold text-brand-primary">{value}</p>
+          <p className="mt-3 text-4xl font-bold text-brand-primary sm:text-5xl">{value}</p>
         </div>
-        <p className="mt-4 text-sm text-brand-gray">{subtitle}</p>
+        <p className="text-sm leading-snug text-brand-gray">{subtitle}</p>
       </div>
     </Link>
   );
 }
 
 export function AreaOperatorHomeView() {
-  const {
-    employees,
-    requests,
-    onboarding,
-    dashboardData
-  } = useAreaOperatorModuleContext();
+  const pathname = usePathname();
+  const { employees, requests, dashboardData } = useAreaOperatorModuleContext();
+  const { canViewSgPuestos } = useAuthSession();
+
+  useEffect(() => {
+    setAreaOperatorReturnPath(pathname);
+  }, [pathname]);
 
   const statsData = [
     {
@@ -55,17 +60,21 @@ export function AreaOperatorHomeView() {
       href: "/area-operator/solicitudes"
     },
     {
-      title: "Onboarding",
-      value: onboarding.filter(o => o.estado === "en_proceso").length,
-      subtitle: "Procesos en curso",
-      href: "/area-operator/onboarding"
-    },
-    {
       title: "Entregadas",
       value: dashboardData?.solicitudesEntregadas ?? 0,
       subtitle: "Solicitudes entregadas",
       href: "/area-operator/solicitudes"
-    }
+    },
+    ...(canViewSgPuestos
+      ? [
+          {
+            title: "Puestos físicos",
+            value: 24,
+            subtitle: "Plano interactivo del edificio",
+            href: "/area-operator/puestos-fisicos"
+          }
+        ]
+      : [])
   ];
 
   return (
@@ -76,20 +85,32 @@ export function AreaOperatorHomeView() {
         right={<span className="text-xs font-medium text-brand-primary">Hoy</span>}
       >
         <p className="text-sm text-brand-gray">
-          Gestiona eficientemente a tus empleados, solicitudes y procesos de onboarding desde este panel centralizado.
+          Gestiona empleados, solicitudes y entregas de tu área desde este panel centralizado.
         </p>
       </Panel>
 
       {/* Stats Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        {statsData.map((stat) => (
-          <StatCard
+      <div
+        className={`grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:gap-6 ${
+          statsData.length > 3 ? "lg:grid-cols-4" : "lg:grid-cols-3"
+        }`}
+      >
+        {statsData.map((stat, index) => (
+          <div
             key={stat.title}
-            title={stat.title}
-            value={stat.value}
-            subtitle={stat.subtitle}
-            href={stat.href}
-          />
+            className={
+              index === statsData.length - 1
+                ? "sm:col-span-2 lg:col-span-1"
+                : undefined
+            }
+          >
+            <StatCard
+              title={stat.title}
+              value={stat.value}
+              subtitle={stat.subtitle}
+              href={stat.href}
+            />
+          </div>
         ))}
       </div>
 

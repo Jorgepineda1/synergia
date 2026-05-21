@@ -33,6 +33,7 @@ export type UserRead = {
   empleado_id: number | null;
   role: Role | null;
   cargo: Cargo | null;
+  area: Area | null;
 };
 
 export type UserSession = UserRead;

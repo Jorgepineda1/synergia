@@ -5,7 +5,12 @@ export type TopNavProps = {
   currentUser: UserSession | null;
   access: Pick<
     AuthSessionAccess,
-    "canViewAdmin" | "canViewHr" | "canViewAreaOperator" | "canViewJefeArea"
+    | "canViewAdmin"
+    | "canViewHr"
+    | "canReadPuestos"
+    | "canViewSgPuestos"
+    | "canViewAreaOperator"
+    | "canViewJefeArea"
   >;
   pathname?: string;
   loading?: boolean;

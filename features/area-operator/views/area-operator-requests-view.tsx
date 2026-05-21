@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Panel } from "@/components/ui/panel";
 import { PillBadge } from "@/components/ui/pill-badge";
 import { TableSearch } from "@/components/ui/table-search";
@@ -11,10 +11,12 @@ import { useAuthSession } from "@/hooks/use-auth-session";
 import { useAreaOperatorModuleContext } from "@/features/area-operator/area-operator-module-provider";
 import * as areaOperatorService from "@/lib/services/area-operator";
 import type { AreaOperatorRequest } from "@/lib/types/area-operator";
+import { setAreaOperatorReturnPath } from "@/lib/area-operator/navigation";
 import { labelSolicitudEstado } from "@/lib/types/solicitud";
 
 export function AreaOperatorRequestsView() {
   const router = useRouter();
+  const pathname = usePathname();
   const session = useAuthSession();
   const { requests, requestsLoading, fetchRequests } = useAreaOperatorModuleContext();
   const [search, setSearch] = useState("");
@@ -30,6 +32,10 @@ export function AreaOperatorRequestsView() {
   ];
 
   useEffect(() => {
+    setAreaOperatorReturnPath(pathname);
+  }, [pathname]);
+
+  useEffect(() => {
     const timer = setTimeout(() => {
       fetchRequests(estado, search);
     }, 300);
@@ -38,6 +44,7 @@ export function AreaOperatorRequestsView() {
   }, [search, estado, fetchRequests]);
 
   const handleRowClick = (request: AreaOperatorRequest) => {
+    setAreaOperatorReturnPath("/area-operator/solicitudes");
     router.push(`/area-operator/solicitudes/${request.id}`);
   };
 
@@ -84,16 +91,20 @@ export function AreaOperatorRequestsView() {
                         value={labelSolicitudEstado(request.estado)}
                       />
                     </div>
-                    <p className="text-sm text-gray-600 mt-1 line-clamp-1">
+                    {request.empleado_nombre || request.area_nombre || request.area?.name ? (
+                      <p className="text-sm text-gray-600 mt-1">
+                        {[request.empleado_nombre, request.area_nombre ?? request.area?.name]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </p>
+                    ) : null}
+                    <p className="text-sm text-gray-500 mt-0.5 line-clamp-1">
                       {request.descripcion || "Sin descripción"}
                     </p>
                     <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-500">
                       <span>Creado: {new Date(request.fecha_creacion).toLocaleDateString()}</span>
                       {request.fecha_limite ? (
                         <span>Límite: {new Date(request.fecha_limite).toLocaleDateString()}</span>
-                      ) : null}
-                      {request.onboarding_id ? (
-                        <span>Proceso #{request.onboarding_id}</span>
                       ) : null}
                     </div>
                   </div>

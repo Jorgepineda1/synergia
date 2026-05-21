@@ -1,3 +1,4 @@
+import { userWorksInServiciosGenerales } from "@/lib/servicios-generales";
 import type { Permission } from "@/lib/types/permission";
 import type { UserSession } from "@/lib/types/user";
 
@@ -50,6 +51,8 @@ const PROCESS_MANAGE_PERMISSIONS = [
   "procesos.update",
   "procesos.delete"
 ] as const;
+const PUESTO_READ_PERMISSIONS = ["puestos.read"] as const;
+const PUESTO_ASSIGN_PERMISSIONS = ["puestos.assign"] as const;
 const ORGANIZATION_READ_PERMISSIONS = [
   "gerencias.read",
   "areas.read",
@@ -103,6 +106,9 @@ export type AuthSessionAccess = {
   canDeleteProcesses: boolean;
   canManageProcesses: boolean;
   canViewHr: boolean;
+  canReadPuestos: boolean;
+  canAssignPuestos: boolean;
+  canViewSgPuestos: boolean;
   canViewAreaOperator: boolean;
   canReadOrganization: boolean;
   canCreateGerencias: boolean;
@@ -231,6 +237,20 @@ export function deriveSessionAccess({
     PROCESS_MANAGE_PERMISSIONS
   );
   const canViewHr = hasHrRole;
+  const canReadPuestos =
+    isRoot ||
+    canViewHr ||
+    hasAnyPermission(permissionNames, PUESTO_READ_PERMISSIONS) ||
+    (hasAnyRole(currentUser, AREA_OPERATOR_ALLOWED_ROLES) &&
+      userWorksInServiciosGenerales(currentUser));
+  const canAssignPuestos =
+    isRoot ||
+    canViewHr ||
+    hasAnyPermission(permissionNames, PUESTO_ASSIGN_PERMISSIONS);
+  const canViewSgPuestos =
+    canReadPuestos ||
+    (hasAnyRole(currentUser, AREA_OPERATOR_ALLOWED_ROLES) &&
+      userWorksInServiciosGenerales(currentUser));
   const canViewAreaOperator = hasAnyRole(currentUser, AREA_OPERATOR_ALLOWED_ROLES);
   const canViewJefeArea = hasAnyRole(currentUser, JEFE_AREA_ALLOWED_ROLES);
   const canEditEspecificacionesOnboarding = canViewJefeArea;
@@ -287,6 +307,9 @@ export function deriveSessionAccess({
     canDeleteProcesses,
     canManageProcesses,
     canViewHr,
+    canReadPuestos,
+    canAssignPuestos,
+    canViewSgPuestos,
     canViewAreaOperator,
     canReadOrganization,
     canCreateGerencias,

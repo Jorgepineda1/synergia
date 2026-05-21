@@ -13,6 +13,8 @@ export type SolicitudEstado = (typeof SOLICITUD_ESTADOS)[number];
 export type Solicitud = {
   id: number;
   codigo: string;
+  empleado_nombre?: string | null;
+  area_nombre?: string | null;
   descripcion: string | null;
   estado: SolicitudEstado | string;
   fecha_creacion: string;

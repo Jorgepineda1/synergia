@@ -1,7 +1,8 @@
 "use client";
 
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import { useState, useEffect } from "react";
+import { AreaOperatorBackNav } from "@/features/area-operator/components/area-operator-back-nav";
 import { Panel } from "@/components/ui/panel";
 import { useAreaOperatorModuleContext } from "@/features/area-operator/area-operator-module-provider";
 import { SolicitudHistorialView } from "@/features/area-operator/views/solicitud-historial-view";
@@ -20,7 +21,6 @@ import {
 
 export default function SolicitudDetallePage() {
   const params = useParams();
-  const router = useRouter();
   const solicitudId = parseInt(params.id as string);
   const { authHeader } = useAuthSession();
   const { updateRequestState, fetchRequests, bumpAssetsVersion } = useAreaOperatorModuleContext();
@@ -196,7 +196,11 @@ export default function SolicitudDetallePage() {
     try {
       // Validate serials: if item requires serial, serial must be provided
       const activosPayload = Object.entries(itemsDelivery)
-        .map(([key, val]) => ({ solicitud_item_id: parseInt(key, 10), serial: val.serial || null, entregar: !!val.entregar }))
+        .map(([key, val]) => ({
+          solicitud_item_id: parseInt(key, 10),
+          serial: val.serial.trim() || null,
+          entregar: !!val.entregar,
+        }))
         .filter((a) => a.entregar);
 
       // verify required serials present
@@ -213,7 +217,7 @@ export default function SolicitudDetallePage() {
         estado: "entregado",
         observacion: observacion.trim() || null,
         usuario_id: selectedEmployeeId,
-        activos: activosPayload.length ? activosPayload : undefined,
+        activos: activosPayload,
       });
       if (updated) {
         setSolicitud(updated);
@@ -239,12 +243,7 @@ export default function SolicitudDetallePage() {
     return (
       <div className="space-y-6">
         <div className="flex items-center gap-4">
-          <button
-            onClick={() => router.back()}
-            className="px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
-          >
-            ← Volver
-          </button>
+          <AreaOperatorBackNav />
           <h1 className="text-2xl font-bold text-gray-900">Cargando solicitud...</h1>
         </div>
         <Panel title="Detalle de solicitud">
@@ -260,12 +259,7 @@ export default function SolicitudDetallePage() {
     return (
       <div className="space-y-6">
         <div className="flex items-center gap-4">
-          <button
-            onClick={() => router.back()}
-            className="px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
-          >
-            ← Volver
-          </button>
+          <AreaOperatorBackNav />
         </div>
         <Panel title="Detalle de solicitud">
           <div className="bg-red-50 border border-red-200 rounded-lg p-4">
@@ -280,12 +274,7 @@ export default function SolicitudDetallePage() {
     return (
       <div className="space-y-6">
         <div className="flex items-center gap-4">
-          <button
-            onClick={() => router.back()}
-            className="px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
-          >
-            ← Volver
-          </button>
+          <AreaOperatorBackNav />
         </div>
         <Panel title="Detalle de solicitud">
           <div className="text-center py-12">
@@ -299,18 +288,21 @@ export default function SolicitudDetallePage() {
   return (
     <div className="space-y-6">
       {/* Encabezado */}
-      <div className="flex items-start justify-between">
-        <div>
-          <button
-            onClick={() => router.back()}
-            className="mb-4 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 rounded-lg transition-colors inline-block"
-          >
-            ← Volver
-          </button>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div className="min-w-0 flex-1">
+          <div className="mb-4">
+            <AreaOperatorBackNav />
+          </div>
           <h1 className="text-3xl font-bold text-gray-900">{solicitud.codigo}</h1>
-          <p className="text-gray-600 mt-1">Detalle de la solicitud</p>
+          {solicitud.empleado_nombre || solicitud.area_nombre || solicitud.area?.name ? (
+            <p className="mt-1 text-sm text-gray-600">
+              {[solicitud.empleado_nombre, solicitud.area_nombre ?? solicitud.area?.name]
+                .filter(Boolean)
+                .join(" · ")}
+            </p>
+          ) : null}
         </div>
-        <div className={`px-4 py-2 rounded-lg font-medium text-sm ${getEstadoBadgeColor(solicitud.estado)}`}>
+        <div className={`shrink-0 px-4 py-2 rounded-lg font-medium text-sm ${getEstadoBadgeColor(solicitud.estado)}`}>
           {labelSolicitudEstado(solicitud.estado)}
         </div>
       </div>
@@ -329,6 +321,20 @@ export default function SolicitudDetallePage() {
       {/* Información General */}
       <Panel title="Información General">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {solicitud.empleado_nombre ? (
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Colaborador</label>
+              <p className="text-sm text-gray-900">{solicitud.empleado_nombre}</p>
+            </div>
+          ) : null}
+          {solicitud.area_nombre || solicitud.area?.name ? (
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Área</label>
+              <p className="text-sm text-gray-900">
+                {solicitud.area_nombre ?? solicitud.area?.name}
+              </p>
+            </div>
+          ) : null}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Descripción</label>
             <p className="text-sm text-gray-900">
@@ -359,22 +365,10 @@ export default function SolicitudDetallePage() {
             <label className="block text-sm font-medium text-gray-700 mb-1">Fecha de entrega</label>
             <p className="text-sm text-gray-900">{formatDate(solicitud.fecha_entrega)}</p>
           </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Proceso onboarding</label>
-            <p className="text-sm text-gray-900">
-              {solicitud.onboarding_id ? `#${solicitud.onboarding_id}` : "No asociado"}
-            </p>
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Área responsable</label>
-            <p className="text-sm text-gray-900">
-              {solicitud.area_id ? `#${solicitud.area_id}` : "No asociada"}
-            </p>
-          </div>
         </div>
       </Panel>
 
-      <Panel title="Plantilla de ítems">
+      <Panel title="Activos">
         {itemsLoading ? (
           <div className="text-center py-10 text-sm text-gray-500">Cargando ítems...</div>
         ) : items.length === 0 ? (
@@ -390,42 +384,73 @@ export default function SolicitudDetallePage() {
                   <th className="px-4 py-3 font-semibold text-gray-700">Fecha entrega</th>
                   <th className="px-4 py-3 font-semibold text-gray-700">Estado</th>
                   <th className="px-4 py-3 font-semibold text-gray-700">Observaciones</th>
+                  <th className="px-4 py-3 font-semibold text-gray-700">Serial</th>
+                  <th className="px-4 py-3 font-semibold text-gray-700 text-center">Entregar</th>
                 </tr>
               </thead>
               <tbody>
-                {items.map((item) => (
-                  <tr key={item.id} className="border-b border-gray-200 hover:bg-gray-50">
-                    <td className="px-4 py-3 text-gray-900">{item.item?.nombre || "-"}</td>
-                    <td className="px-4 py-3 text-gray-600">{item.cantidad_solicitada}</td>
-                    <td className="px-4 py-3 text-gray-600">{formatDate(item.fecha_limite)}</td>
-                    <td className="px-4 py-3 text-gray-600">{formatDate(item.fecha_entrega)}</td>
+                {items.map((item) => {
+                  const delivery = itemsDelivery[item.id] ?? { serial: "", entregar: false };
+                  const entregar = delivery.entregar;
+                  const requiereSerial = Boolean(item.item?.requiere_serial);
+                  const serialRequired = entregar && requiereSerial;
+                  const serialInvalid = serialRequired && !delivery.serial.trim();
+
+                  return (
+                    <tr key={item.id} className="border-b border-gray-200 hover:bg-gray-50">
+                      <td className="px-4 py-3 text-gray-900">{item.item?.nombre || "-"}</td>
+                      <td className="px-4 py-3 text-gray-600">{item.cantidad_solicitada}</td>
+                      <td className="px-4 py-3 text-gray-600">{formatDate(item.fecha_limite)}</td>
+                      <td className="px-4 py-3 text-gray-600">{formatDate(item.fecha_entrega)}</td>
                       <td className="px-4 py-3 text-gray-900">{labelSolicitudEstado(item.estado)}</td>
                       <td className="px-4 py-3 text-gray-600">{item.observaciones || "-"}</td>
-                      <td className="px-4 py-3 text-gray-600">
-                        <div className="flex items-center gap-3">
-                          <input
-                            placeholder="Serial (si aplica)"
-                            value={itemsDelivery[item.id]?.serial || ""}
-                            onChange={(e) => setItemsDelivery((prev) => ({ ...prev, [item.id]: { ...(prev[item.id] || { serial: "", entregar: false }), serial: e.target.value } }))}
-                            className={`rounded-md border px-2 py-1 text-sm ${
-                              itemsDelivery[item.id]?.entregar && item.item?.requiere_serial && !itemsDelivery[item.id]?.serial
-                                ? "border-red-500 bg-red-50"
-                                : "border-gray-300"
-                            }`}
-                          />
-                          <label className="flex items-center gap-2 text-sm">
-                            <input
-                              type="checkbox"
-                              checked={itemsDelivery[item.id]?.entregar || false}
-                              onChange={(e) => setItemsDelivery((prev) => ({ ...prev, [item.id]: { ...(prev[item.id] || { serial: "", entregar: false }), entregar: e.target.checked } }))}
-                            />
-                            Entregar
-                          </label>
-                          <div className="text-sm text-brand-gray">{item.item?.requiere_serial ? "Requiere serial" : "No requiere serial"}</div>
-                        </div>
+                      <td className="px-4 py-3">
+                        <input
+                          type="text"
+                          placeholder={entregar ? (requiereSerial ? "Serial *" : "Serial") : "Serial"}
+                          value={delivery.serial}
+                          disabled={!entregar}
+                          onChange={(event) =>
+                            setItemsDelivery((prev) => ({
+                              ...prev,
+                              [item.id]: {
+                                entregar: prev[item.id]?.entregar ?? false,
+                                serial: event.target.value,
+                              },
+                            }))
+                          }
+                          aria-invalid={serialInvalid}
+                          aria-required={serialRequired}
+                          className={`w-full max-w-[11rem] rounded-md border px-2 py-1.5 text-sm disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-400 ${
+                            serialInvalid
+                              ? "border-red-500 bg-red-50"
+                              : "border-gray-300"
+                          }`}
+                        />
                       </td>
-                  </tr>
-                ))}
+                      <td className="px-4 py-3 text-center">
+                        <label className="inline-flex cursor-pointer items-center justify-center gap-2 text-sm font-medium text-gray-700">
+                          <input
+                            type="checkbox"
+                            checked={entregar}
+                            onChange={(event) => {
+                              const checked = event.target.checked;
+                              setItemsDelivery((prev) => ({
+                                ...prev,
+                                [item.id]: {
+                                  entregar: checked,
+                                  serial: prev[item.id]?.serial ?? "",
+                                },
+                              }));
+                            }}
+                            className="h-4 w-4 rounded border-gray-300 text-brand-primary focus:ring-brand-primary"
+                          />
+                          Entregar
+                        </label>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
